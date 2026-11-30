@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del papel a la caja · Infografía · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--amarillo:#FFCC00;--azul:#153244;--agua:#8DE2D6;--agua2:#79C7C3;--gris:#e9edf1;--rosa:#f6b6a8;--lila:#cfc8f3}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent}
+  body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
+  .app{max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 14px;min-height:54px}
+  .barra h1{margin:0;font-size:21px;font-weight:800}
+  .tabs{display:flex;gap:6px;background:rgba(255,255,255,.12);padding:4px;border-radius:999px}
+  .tabs button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:transparent;color:#fff;cursor:pointer}
+  .tabs button[aria-selected="true"]{background:var(--amarillo);color:var(--azul)}
+  .vista{flex:1;display:grid;grid-template-columns:1fr 1fr 300px;min-height:0}
+  .vista.oculto{display:none}
+  .lienzo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-right:2px solid var(--gris);background:#f7fafb;position:relative}
+  .lienzo .rot{position:absolute;top:8px;left:10px;font-size:15px;font-weight:700;background:#fff;border:1.5px solid var(--gris);border-radius:999px;padding:2px 10px}
+  .panel{padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .paso-num{font-size:15px;font-weight:700;color:#3d5563}
+  .panel h2{margin:0;font-size:20px;font-weight:800;line-height:1.2}
+  .panel p{margin:0;font-size:17px;line-height:1.45}
+  .puntos{display:flex;gap:6px}
+  .puntos i{width:12px;height:12px;border-radius:50%;background:var(--gris)}
+  .puntos i.on{background:var(--azul)}
+  .nav{display:flex;gap:8px;margin-top:auto}
+  .btn{font:inherit;font-size:16px;font-weight:700;border-radius:10px;padding:8px 12px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul)}
+  .btn.prim{background:var(--azul);color:#fff}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn[aria-pressed="true"]{background:var(--amarillo);border-color:var(--amarillo)}
+  .ley{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:15px}
+  .ley i{display:inline-block;width:14px;height:14px;border:1.5px solid var(--azul);border-radius:3px;vertical-align:-2px;margin-right:4px}
+  .grupo{display:flex;flex-wrap:wrap;gap:8px}
+  button:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+  .vista2{grid-template-columns:1.25fr 300px}
+  svg{display:block;max-width:100%}
+  @media (max-width:760px){
+    .vista{grid-template-columns:1fr 1fr;grid-template-rows:200px 1fr}
+    .vista .panel{grid-column:1/3}
+    .vista2{grid-template-columns:1fr;grid-template-rows:230px 1fr}
+    .vista2 .panel{grid-column:auto}
+    .lienzo svg{max-height:190px}
+    .vista2 .lienzo svg{max-height:220px}
+    .panel{padding:8px 10px;gap:6px;overflow:auto}
+    .panel p{font-size:15px}
+    .barra h1{font-size:17px}
+    .tabs button{font-size:14px;padding:6px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barra">
+    <h1>Del papel a la caja</h1>
+    <div class="tabs" role="tablist" aria-label="Secciones">
+      <button role="tab" id="t1" aria-selected="true" aria-controls="v1">1 · Del papel a la caja</button>
+      <button role="tab" id="t2" aria-selected="false" aria-controls="v2">2 · Los elementos de la caja</button>
+    </div>
+  </div>
+
+  <!-- Sección 1 -->
+  <div class="vista" id="v1" role="tabpanel" aria-labelledby="t1">
+    <div class="lienzo"><span class="rot">Hoja desplegada</span><svg id="plano" viewBox="-10 -10 320 320" width="250" height="250" role="img" aria-label="Hoja cuadrada desplegada con las marcas de los pliegues"></svg></div>
+    <div class="lienzo"><span class="rot">Caja armada</span><svg id="caja1" viewBox="0 0 300 260" width="270" height="234" role="img" aria-label="Caja Masu armada"></svg></div>
+    <div class="panel">
+      <div class="paso-num" id="pnum"></div>
+      <h2 id="ptit"></h2>
+      <p id="ptxt"></p>
+      <div class="ley" id="ley"></div>
+      <div class="puntos" id="puntos" aria-hidden="true"></div>
+      <div class="nav"><button class="btn" id="ant">← Anterior</button><button class="btn prim" id="sig">Siguiente →</button></div>
+    </div>
+  </div>
+
+  <!-- Sección 2 -->
+  <div class="vista vista2 oculto" id="v2" role="tabpanel" aria-labelledby="t2">
+    <div class="lienzo"><span class="rot" id="vistaTxt">Caja abierta</span><svg id="caja2" viewBox="0 0 400 300" width="420" height="315" role="img" aria-label="Caja Masu que se puede girar"></svg></div>
+    <div class="panel">
+      <h2>Observen y giren la caja</h2>
+      <p>Elijan qué quieren resaltar. Después búsquenlo en su propia caja.</p>
+      <div class="grupo" role="group" aria-label="Resaltar">
+        <button class="btn" id="bCaras" aria-pressed="false">Caras</button>
+        <button class="btn" id="bAristas" aria-pressed="false">Aristas</button>
+        <button class="btn" id="bVert" aria-pressed="false">Vértices</button>
+      </div>
+      <div class="grupo"><button class="btn" id="girIzq" aria-label="Girar a la izquierda">⟲ Girar</button><button class="btn" id="girDer" aria-label="Girar a la derecha">Girar ⟳</button></div>
+      <div class="grupo"><button class="btn" id="bTapa" aria-pressed="false">Ver con tapa</button></div>
+      <p id="nota2" style="font-size:15px;color:#3d5563">La Caja Masu es abierta: no tiene la cara de arriba.</p>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  /* ---------- Plano de la hoja (coordenadas 0..300) ---------- */
+  var S = 300, C = S/2;
+  var s = S/(2*Math.SQRT2);        // lado de la base
+  var h = s/2;                     // altura de las paredes
+  // ejes del cuadrado girado (diamante)
+  function rot(u,v){ var k=Math.SQRT1_2; return [C + (u - v)*k, C + (u + v)*k]; }
+  function cuad(u0,u1,v0,v1){ return [rot(u0,v0),rot(u1,v0),rot(u1,v1),rot(u0,v1)]; }
+  function pts(a){ return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' '); }
+  var b = s/2, e = s/2 + h;        // límites: base |u|,|v|<=b ; diamante |u|,|v|<=e
+  var REG = {
+    base: [cuad(-b,b,-b,b)],
+    paredes: [cuad(-b,b,b,e),cuad(-b,b,-e,-b),cuad(b,e,-b,b),cuad(-e,-b,-b,b)],
+    esquinas: [cuad(b,e,b,e),cuad(-e,-b,b,e),cuad(b,e,-e,-b),cuad(-e,-b,-e,-b)],
+    solapas: [[[0,0],[C,0],[0,C]],[[S,0],[S,C],[C,0]],[[S,S],[C,S],[S,C]],[[0,S],[0,C],[C,S]]]
+  };
+  var COL = {base:'#FFCC00', paredes:'#8DE2D6', esquinas:'#f6b6a8', solapas:'#cfc8f3'};
+  var PASOS = [
+    {t:'La hoja con sus marcas', x:'Al desplegar la Caja Masu, la hoja cuadrada queda llena de marcas. Cada parte del papel cumple una función en la caja.', on:['base','paredes','esquinas','solapas']},
+    {t:'La base', x:'El cuadrado del centro de la hoja forma la base de la caja.', on:['base']},
+    {t:'Las paredes', x:'Los cuatro rectángulos que rodean la base se levantan y forman las paredes.', on:['base','paredes']},
+    {t:'Partes que se superponen', x:'Las cuatro esquinas de la hoja se doblan hacia adentro y cubren las paredes por dentro. Por eso esas partes del papel quedan superpuestas.', on:['solapas']},
+    {t:'Pliegues en los rincones', x:'En cada rincón de la caja el papel se pliega en diagonal para que las paredes se mantengan levantadas. Esas partes también quedan escondidas y superpuestas.', on:['esquinas']},
+    {t:'La caja armada', x:'Todas las partes trabajan juntas: la base, las paredes y las partes superpuestas que sostienen la caja.', on:['base','paredes','esquinas','solapas']}
+  ];
+  var NOM = {base:'Base', paredes:'Paredes', esquinas:'Pliegues de los rincones', solapas:'Esquinas de la hoja (superpuestas)'};
+  var paso = 0;
+  function dibujarPlano(){
+    var on = PASOS[paso].on, out = '<rect x="0" y="0" width="300" height="300" fill="#fff" stroke="#153244" stroke-width="2.5"/>';
+    Object.keys(REG).forEach(function(k){
+      REG[k].forEach(function(p){
+        out += '<polygon points="'+pts(p)+'" fill="'+(on.indexOf(k)>=0?COL[k]:'#ffffff')+'" stroke="#9fb3bd" stroke-width="1" />';
+      });
+    });
+    // marcas: diagonales y líneas del diamante
+    out += '<g stroke="#153244" stroke-width="1.3" stroke-dasharray="5 4" fill="none">';
+    [[-e,e],[-b,b]].forEach(function(r){});
+    [-e,-b,b,e].forEach(function(t){ var a=rot(t,-e), c=rot(t,e); out+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+c[0]+'" y2="'+c[1]+'"/>'; a=rot(-e,t); c=rot(e,t); out+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+c[0]+'" y2="'+c[1]+'"/>'; });
+    out += '<line x1="0" y1="0" x2="300" y2="300"/><line x1="300" y1="0" x2="0" y2="300"/></g>';
+    out += '<rect x="0" y="0" width="300" height="300" fill="none" stroke="#153244" stroke-width="2.5"/>';
+    document.getElementById('plano').innerHTML = out;
+  }
+
+  /* ---------- Caja en 3D (proyección simple) ---------- */
+  function proy(p, ang, cx, cy, esc){
+    var ca=Math.cos(ang), sa=Math.sin(ang);
+    var x = p[0]*ca - p[2]*sa, z = p[0]*sa + p[2]*ca, y = p[1];
+    // vista desde arriba: las alturas se acortan y la profundidad se aplana
+    return [cx + x*esc, cy - y*esc*0.62 + z*esc*0.5, z];
+  }
+  // caja: base [-1,1]x[-1,1], altura H
+  var H = 1;
+  var V = {a:[-1,0,-1], b:[1,0,-1], c:[1,0,1], d:[-1,0,1], A:[-1,H,-1], B:[1,H,-1], Cc:[1,H,1], D:[-1,H,1]};
+  var CARAS = [
+    {n:'base', v:['a','b','c','d']},
+    {n:'pared', v:['a','b','B','A']},{n:'pared', v:['b','c','Cc','B']},{n:'pared', v:['c','d','D','Cc']},{n:'pared', v:['d','a','A','D']}
+  ];
+  var TAPA = {n:'tapa', v:['A','B','Cc','D']};
+  var ARISTAS = [['a','b'],['b','c'],['c','d'],['d','a'],['a','A'],['b','B'],['c','Cc'],['d','D']];
+  var BORDES = [['A','B'],['B','Cc'],['Cc','D'],['D','A']];
+  function caja(svgId, opt){
+    var ang = opt.ang, cx = opt.cx, cy = opt.cy, esc = opt.esc, P = {};
+    Object.keys(V).forEach(function(k){ P[k] = proy(V[k], ang, cx, cy, esc); });
+    var caras = CARAS.slice(); if (opt.tapa) caras.push(TAPA);
+    // orden por profundidad (más lejos primero)
+    caras = caras.map(function(f){ var z=0; f.v.forEach(function(k){z+=P[k][2];}); return {f:f, z:z/f.v.length}; })
+      .sort(function(a,b){ var r=function(o){return o.f.n==='base'?-99:(o.f.n==='tapa'?99:o.z);}; return r(a)-r(b); });
+    var out = '';
+    caras.forEach(function(o){
+      var f=o.f, col;
+      if (opt.modo==='paso') col = f.n==='base' ? (opt.on.base?COL.base:'#fff') : (f.n==='tapa'?'#fff':(opt.on.paredes?COL.paredes:'#fff'));
+      else col = opt.caras ? (f.n==='base'?'#FFCC00':(f.n==='tapa'?'#cfc8f3':'#8DE2D6')) : (f.n==='tapa'?'rgba(207,200,243,.55)':'#f4f7f8');
+      var op = f.n==='tapa' ? ' fill-opacity=".75"' : '';
+      out += '<polygon points="'+f.v.map(function(k){return P[k][0].toFixed(1)+','+P[k][1].toFixed(1);}).join(' ')+'" fill="'+col+'"'+op+' stroke="#153244" stroke-width="1.6" stroke-linejoin="round"/>';
+      if (opt.modo==='paso' && f.n==='pared' && (opt.on.esquinas || opt.on.solapas)){
+        // indicar partes superpuestas con una franja diagonal en la pared
+        var a=P[f.v[0]], bb=P[f.v[1]], B=P[f.v[2]], A=P[f.v[3]];
+        if (opt.on.solapas){ var m=function(p,q,t){return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];}; var p1=m(A,B,.5),p2=m(a,bb,.5);
+          out += '<polygon points="'+[A,p1,m(a,A,.0)].map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'" fill="#cfc8f3" fill-opacity=".85" stroke="#153244" stroke-width=".8"/>';
+          out += '<polygon points="'+[B,p1,bb].map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'" fill="#cfc8f3" fill-opacity=".85" stroke="#153244" stroke-width=".8"/>'; }
+        if (opt.on.esquinas){ out += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+((a[0]+A[0])/2+ (bb[0]-a[0])*.18)+'" y2="'+((a[1]+A[1])/2+(bb[1]-a[1])*.18)+'" stroke="#c0392b" stroke-width="2.2" stroke-dasharray="4 3"/>'; }
+      }
+    });
+    if (opt.aristas){
+      ARISTAS.forEach(function(e){ out += '<line x1="'+P[e[0]][0]+'" y1="'+P[e[0]][1]+'" x2="'+P[e[1]][0]+'" y2="'+P[e[1]][1]+'" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>'; });
+      if (opt.tapa) BORDES.forEach(function(e){ out += '<line x1="'+P[e[0]][0]+'" y1="'+P[e[0]][1]+'" x2="'+P[e[1]][0]+'" y2="'+P[e[1]][1]+'" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>'; });
+    }
+    if (opt.vert){
+      Object.keys(P).forEach(function(k){ out += '<circle cx="'+P[k][0]+'" cy="'+P[k][1]+'" r="7" fill="#596CCA" stroke="#fff" stroke-width="2"/>'; });
+    }
+    document.getElementById(svgId).innerHTML = out;
+  }
+
+  function pintarPaso(){
+    var p = PASOS[paso];
+    document.getElementById('pnum').textContent = 'Paso ' + (paso+1) + ' de ' + PASOS.length;
+    document.getElementById('ptit').textContent = p.t;
+    document.getElementById('ptxt').textContent = p.x;
+    document.getElementById('ley').innerHTML = p.on.map(function(k){ return '<span><i style="background:'+COL[k]+'"></i>'+NOM[k]+'</span>'; }).join('');
+    document.getElementById('puntos').innerHTML = PASOS.map(function(_,i){ return '<i class="'+(i<=paso?'on':'')+'"></i>'; }).join('');
+    document.getElementById('ant').disabled = paso===0;
+    document.getElementById('sig').disabled = paso===PASOS.length-1;
+    dibujarPlano();
+    var on = {}; p.on.forEach(function(k){ on[k]=true; });
+    caja('caja1', {ang:-0.6, cx:150, cy:140, esc:78, modo:'paso', on:on});
+  }
+  document.getElementById('ant').onclick = function(){ if(paso>0){paso--;pintarPaso();} };
+  document.getElementById('sig').onclick = function(){ if(paso<PASOS.length-1){paso++;pintarPaso();} };
+
+  /* ---------- Sección 2 ---------- */
+  var st = {ang:-0.6, caras:false, aristas:false, vert:false, tapa:false};
+  function pintar2(){
+    caja('caja2', {ang:st.ang, cx:200, cy:160, esc:110, caras:st.caras, aristas:st.aristas, vert:st.vert, tapa:st.tapa});
+    document.getElementById('vistaTxt').textContent = st.tapa ? 'Caja con tapa' : 'Caja abierta';
+    document.getElementById('nota2').textContent = st.tapa ? 'Con la tapa, el conjunto se parece a un prisma cerrado de base cuadrada.' : 'La Caja Masu es abierta: no tiene la cara de arriba.';
+  }
+  function toggle(id, key){ var b=document.getElementById(id); b.onclick=function(){ st[key]=!st[key]; b.setAttribute('aria-pressed', String(st[key])); pintar2(); }; }
+  toggle('bCaras','caras'); toggle('bAristas','aristas'); toggle('bVert','vert'); toggle('bTapa','tapa');
+  document.getElementById('girIzq').onclick = function(){ st.ang -= 0.35; pintar2(); };
+  document.getElementById('girDer').onclick = function(){ st.ang += 0.35; pintar2(); };
+  // arrastrar para girar
+  var svg2 = document.getElementById('caja2'), x0 = null;
+  svg2.addEventListener('pointerdown', function(e){ x0 = e.clientX; svg2.setPointerCapture(e.pointerId); });
+  svg2.addEventListener('pointermove', function(e){ if (x0===null) return; st.ang += (e.clientX - x0)/90; x0 = e.clientX; pintar2(); });
+  svg2.addEventListener('pointerup', function(){ x0 = null; });
+  svg2.style.cursor = 'grab'; svg2.style.touchAction = 'none';
+
+  /* ---------- Pestañas ---------- */
+  var t1=document.getElementById('t1'), t2=document.getElementById('t2');
+  function sec(n){ t1.setAttribute('aria-selected',String(n===1)); t2.setAttribute('aria-selected',String(n===2)); document.getElementById('v1').classList.toggle('oculto',n!==1); document.getElementById('v2').classList.toggle('oculto',n!==2); }
+  t1.onclick=function(){sec(1);}; t2.onclick=function(){sec(2);};
+  [t1,t2].forEach(function(t){ t.addEventListener('keydown',function(e){ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ var o=t===t1?t2:t1; o.focus(); o.click(); } }); });
+  if (location.hash === '#elementos') sec(2);
+
+  pintarPaso(); pintar2();
+})();
+</script>
+</body>
+</html>
