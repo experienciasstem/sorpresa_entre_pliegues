@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Qué tamaño de caja necesito? · Simulador · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--amarillo:#FFCC00;--azul:#153244;--agua:#8DE2D6;--agua2:#79C7C3;--gris:#e9edf1;--lila:#cfc8f3;--rosa:#f6b6a8;--verde:#2e8b57}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent}
+  body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
+  .app{max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 14px;min-height:54px}
+  .barra h1{margin:0;font-size:21px;font-weight:800}
+  .modos{display:flex;gap:6px;background:rgba(255,255,255,.12);padding:4px;border-radius:999px}
+  .modos button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:transparent;color:#fff;cursor:pointer}
+  .modos button[aria-pressed="true"]{background:var(--amarillo);color:var(--azul)}
+  .cuerpo{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}
+  .lienzo{position:relative;background:#f7fafb;border-right:2px solid var(--gris);display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
+  .rot{position:absolute;top:8px;left:10px;font-size:15px;font-weight:700;background:#fff;border:1.5px solid var(--gris);border-radius:999px;padding:2px 10px;z-index:1}
+  .cont{position:absolute;top:8px;right:10px;font-size:17px;font-weight:800;background:var(--azul);color:#fff;border-radius:12px;padding:6px 12px;z-index:1}
+  .ley{position:absolute;bottom:8px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+  .ley i{display:inline-block;width:14px;height:14px;border:1.5px solid var(--azul);border-radius:3px;vertical-align:-2px;margin-right:4px}
+  .panel{padding:10px 12px;display:flex;flex-direction:column;gap:9px;min-width:0}
+  .fila h2{margin:0 0 5px;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#3d5563}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips button,.btn{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:10px;padding:6px 9px;cursor:pointer}
+  .chips button[aria-pressed="true"]{background:var(--amarillo);border-color:var(--amarillo)}
+  .btn.prim{background:var(--azul);color:#fff}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .acciones{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .ant{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+  .ant input{width:64px;font:inherit;font-size:17px;font-weight:700;padding:4px 6px;border:2px solid var(--azul);border-radius:8px;color:var(--azul)}
+  .tog{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;cursor:pointer}
+  .tog input{width:20px;height:20px;accent-color:var(--azul)}
+  .msj{min-height:42px;font-size:15px;line-height:1.35;background:#eef0fa;border-left:4px solid #596cca;border-radius:6px;padding:6px 8px}
+  .msj:empty{background:transparent;border-color:transparent}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+  svg{display:block;max-width:100%;max-height:100%}
+  .cota{font-size:13px;font-weight:700;fill:var(--azul)}
+  @media (max-width:760px){
+    .cuerpo{grid-template-columns:1fr;grid-template-rows:205px 1fr}
+    .lienzo{border-right:0;border-bottom:2px solid var(--gris)}
+    .panel{padding:6px 8px;gap:5px}
+    .fila{display:flex;align-items:center;gap:6px}
+    .fila h2{margin:0;font-size:13px;min-width:62px}
+    .chips button,.btn{font-size:13px;padding:4px 6px}
+    .acciones{grid-template-columns:repeat(4,1fr)}
+    .msj{min-height:0;font-size:13px}
+    .ley{font-size:12px}
+    .barra h1{font-size:16px}
+    .modos button{font-size:13px;padding:5px 9px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barra">
+    <h1>¿Qué tamaño de caja necesito?</h1>
+    <div class="modos" role="group" aria-label="Qué quieren probar">
+      <button id="mCubrir" aria-pressed="true">Cubrir la base</button>
+      <button id="mEntra" aria-pressed="false">¿Entra en la caja?</button>
+    </div>
+  </div>
+  <div class="cuerpo">
+    <div class="lienzo">
+      <span class="rot" id="rot">Base de la caja vista desde arriba</span>
+      <span class="cont" id="cont" aria-live="polite">Tarjetas: 0</span>
+      <svg id="sv" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Base de la caja vista desde arriba"></svg>
+      <div class="ley" id="ley"></div>
+    </div>
+    <div class="panel">
+      <div class="fila"><h2>Caja</h2><div class="chips" id="cajas" role="group" aria-label="Elegir caja"></div></div>
+      <div class="fila"><h2>Tarjeta</h2><div class="chips" id="tarjetas" role="group" aria-label="Elegir tarjeta"></div></div>
+      <label class="tog"><input type="checkbox" id="chkPleg"> Tarjeta plegada por la mitad</label>
+      <div id="zCubrir" style="display:contents">
+        <label class="ant">Anticipación: ¿cuántas tarjetas hacen falta? <input type="number" id="ant" min="0" max="99" inputmode="numeric" aria-label="Cantidad de tarjetas que anticipan"></label>
+        <div class="acciones">
+          <button class="btn prim" id="bMas">+ Agregar tarjeta</button>
+          <button class="btn" id="bMenos">− Quitar tarjeta</button>
+          <button class="btn" id="bGirar">Girar la tarjeta</button>
+          <button class="btn" id="bReset">Volver a empezar</button>
+        </div>
+      </div>
+      <div id="zEntra" style="display:none">
+        <div class="acciones"><button class="btn" id="bGirar2">Girar la tarjeta</button><button class="btn prim" id="bProbar">Probar</button></div>
+      </div>
+      <div class="msj" id="msj" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  // ====== CONFIGURACIÓN (medidas en cm) ======
+  // Cajas medidas en clase: lado interior aproximado de la base.
+  const CAJAS=[{id:'15',nombre:'Hoja de 15 cm',lado:5.3},{id:'20',nombre:'Hoja de 20 cm',lado:7.1},{id:'25',nombre:'Hoja de 25 cm',lado:8.8}];
+  // Formatos de tarjeta disponibles para la producción final (ancho × alto).
+  const TARJETAS=[{id:'A',a:10,b:7},{id:'B',a:9,b:6},{id:'C',a:7,b:5}];
+  // ===========================================
+  const ESC=24, OX=40, OY=50; // px por cm y origen de la base
+  const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+  const fmt=v=>(Math.round(v*10)/10).toString().replace('.',',');
+  let caja=CAJAS[1], tarj=TARJETAS[2], plegada=false, girada=false, n=0, modo='cubrir', probado=false;
+  const sv=$('sv');
+
+  function chips(cont,lista,txt,sel,on){lista.forEach(x=>{const b=document.createElement('button');b.textContent=txt(x);b.setAttribute('aria-pressed',x===sel());
+    b.onclick=()=>{on(x);[...cont.children].forEach((c,i)=>c.setAttribute('aria-pressed',lista[i]===sel()));reiniciar()};cont.appendChild(b)})}
+  chips($('cajas'),CAJAS,x=>x.id+' cm',()=>caja,x=>caja=x);
+  chips($('tarjetas'),TARJETAS,x=>fmt(x.a)+' × '+fmt(x.b),()=>tarj,x=>tarj=x);
+
+  function medidas(){let a=tarj.a,b=tarj.b;if(plegada){a=a/2;} // se pliega por la mitad del lado largo
+    let w=Math.max(a,b),h=Math.min(a,b);if(girada)[w,h]=[h,w];return{w,h}}
+  function reiniciar(){n=0;probado=false;$('msj').textContent='';dibujar()}
+
+  function dibujar(){
+    sv.innerHTML='';const s=caja.lado,{w,h}=medidas();
+    const cols=Math.ceil(s/w-1e-9), filas=Math.ceil(s/h-1e-9), total=cols*filas;
+    // fondo cuadriculado de 1 cm
+    const g=el('g',{},sv);
+    for(let x=OX%ESC;x<640;x+=ESC)el('line',{x1:x,y1:0,x2:x,y2:400,stroke:'#e6ebef'},g);
+    for(let y=OY%ESC;y<400;y+=ESC)el('line',{x1:0,y1:y,x2:640,y2:y,stroke:'#e6ebef'},g);
+    // base: sin cubrir con rayado
+    const defs=el('defs',{},sv);const pat=el('pattern',{id:'ray',width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);
+    el('rect',{width:8,height:8,fill:'#fff'},pat);el('line',{x1:0,y1:0,x2:0,y2:8,stroke:'#c5ced6','stroke-width':3},pat);
+    const clip=el('clipPath',{id:'cb'},defs);el('rect',{x:OX,y:OY,width:s*ESC,height:s*ESC},clip);
+    el('rect',{x:OX,y:OY,width:s*ESC,height:s*ESC,fill:'url(#ray)'},sv);
+    if(modo==='cubrir'){
+      const capa=el('g',{},sv), dentro=el('g',{'clip-path':'url(#cb)'},sv);
+      for(let k=0;k<n;k++){const c=k%cols,f=Math.floor(k/cols);const x=OX+c*w*ESC,y=OY+f*h*ESC;
+        // parte que sobra (afuera de la base)
+        el('rect',{x,y,width:w*ESC,height:h*ESC,fill:'#f6b6a8','fill-opacity':.75,stroke:'#153244','stroke-width':1.5,'stroke-dasharray':'5 3'},capa);
+        // parte que cubre la base
+        el('rect',{x,y,width:w*ESC,height:h*ESC,fill:'#FFCC00',stroke:'#153244','stroke-width':1.5},dentro);
+        const t=el('text',{x:x+w*ESC/2,y:y+h*ESC/2+6,'text-anchor':'middle','font-size':18,'font-weight':800,fill:'#153244'},sv);t.textContent=k+1;
+      }
+      $('bMas').disabled=n>=total; $('bMenos').disabled=n===0;
+      $('cont').textContent='Tarjetas: '+n;
+      $('ley').innerHTML='<span><i style="background:#FFCC00"></i>Tarjeta sobre la base</span><span><i style="background:#f6b6a8"></i>Parte de la tarjeta que queda afuera</span><span><i style="background:repeating-linear-gradient(45deg,#c5ced6 0 3px,#fff 3px 8px)"></i>Base sin cubrir</span>';
+      $('rot').textContent='Base de la caja vista desde arriba';
+    } else {
+      // una sola tarjeta apoyada en la esquina de la base
+      $('cont').style.display='none';
+      const x=OX,y=OY;
+      if(probado){
+        el('rect',{x,y,width:w*ESC,height:h*ESC,fill:'#f6b6a8','fill-opacity':.75,stroke:'#153244','stroke-width':1.5,'stroke-dasharray':'5 3'},sv);
+        el('rect',{x,y,width:w*ESC,height:h*ESC,fill:'#FFCC00',stroke:'#153244','stroke-width':1.5,'clip-path':'url(#cb)'},sv);
+      }
+      $('ley').innerHTML=probado?'<span><i style="background:#FFCC00"></i>Tarjeta dentro de la base</span><span><i style="background:#f6b6a8"></i>Parte de la tarjeta que no entra</span>':'';
+      $('rot').textContent='Base de la caja vista desde arriba';
+    }
+    // borde de la base y cotas
+    el('rect',{x:OX,y:OY,width:s*ESC,height:s*ESC,fill:'none',stroke:'#153244','stroke-width':3},sv);
+    const tl=el('text',{x:OX+s*ESC/2,y:OY-12,'text-anchor':'middle',class:'cota'},sv);tl.textContent='lado de la base ≈ '+fmt(s)+' cm';
+    // tarjeta de muestra
+    const mx=630-w*ESC*0.5, my=400-50-h*ESC*0.5;
+    const tm=el('g',{},sv);
+    el('rect',{x:mx,y:my,width:w*ESC*0.5,height:h*ESC*0.5,fill:'#FFCC00',stroke:'#153244','stroke-width':1.5,rx:2},tm);
+    const tt=el('text',{x:630,y:my-6,'text-anchor':'end',class:'cota'},tm);tt.textContent=(plegada?'Plegada: ':'Tarjeta: ')+fmt(w)+' × '+fmt(h)+' cm';
+    const tt2=el('text',{x:630,y:my+h*ESC*0.5+16,'text-anchor':'end',style:'font-size:12px',fill:'#3d5563'},tm);tt2.textContent='(dibujo de muestra, más chico)';
+    sv.setAttribute('aria-label','Base de la caja de '+fmt(s)+' centímetros de lado'+(modo==='cubrir'?' con '+n+' tarjetas de '+fmt(w)+' por '+fmt(h)+' centímetros':''));
+  }
+
+  $('bMas').onclick=()=>{n++;dibujar()};
+  $('bMenos').onclick=()=>{if(n>0)n--;dibujar()};
+  const girar=()=>{girada=!girada;n=0;probado=false;$('msj').textContent='';dibujar()};
+  $('bGirar').onclick=girar;$('bGirar2').onclick=girar;
+  $('bReset').onclick=()=>{$('ant').value='';reiniciar()};
+  $('chkPleg').onchange=e=>{plegada=e.target.checked;reiniciar()};
+  $('bProbar').onclick=()=>{probado=true;const {w,h}=medidas(),s=caja.lado;dibujar();
+    $('msj').textContent=(w<=s+1e-9&&h<=s+1e-9)?'La tarjeta queda apoyada sobre la base sin salirse de los bordes.':'Una parte de la tarjeta queda afuera de la base.'};
+  function setModo(m){modo=m;$('mCubrir').setAttribute('aria-pressed',m==='cubrir');$('mEntra').setAttribute('aria-pressed',m==='entra');
+    $('zCubrir').style.display=m==='cubrir'?'contents':'none';$('zEntra').style.display=m==='entra'?'block':'none';$('cont').style.display='';reiniciar()}
+  $('mCubrir').onclick=()=>setModo('cubrir');$('mEntra').onclick=()=>setModo('entra');
+  dibujar();
+})();
+</script>
+</body>
+</html>
