@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Qué cambió con el pliegue? · Actividad interactiva · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--amarillo:#FFCC00;--azul:#153244;--agua:#8DE2D6;--agua2:#79C7C3;--gris:#e9edf1;--ok:#1d7a5f;--no:#b3261e}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent}
+  body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
+  .app{max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 16px;min-height:54px}
+  .barra h1{margin:0;font-size:21px;font-weight:800}
+  .puntos{display:flex;gap:6px;align-items:center;font-size:16px;font-weight:700}
+  .puntos i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;display:inline-block}
+  .puntos i.hecho{background:var(--agua)} .puntos i.actual{background:var(--amarillo);border-color:var(--amarillo)}
+  .cuerpo{flex:1;display:grid;grid-template-columns:300px 1fr;min-height:0}
+  .pregunta{background:#f6f9fa;border-right:2px solid var(--gris);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px}
+  .pregunta p{margin:0;font-size:18px;font-weight:700;text-align:center;line-height:1.3}
+  .derecha{padding:12px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .derecha h2{margin:0;font-size:20px;font-weight:800}
+  .opciones{display:flex;gap:14px}
+  .op{flex:1;max-width:170px;aspect-ratio:1;border:3px solid var(--gris);border-radius:16px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;position:relative;font:inherit;color:var(--azul)}
+  .op:hover:not(:disabled){border-color:var(--agua2);transform:translateY(-2px)}
+  .op .letra{position:absolute;left:8px;top:6px;font-weight:800;font-size:16px}
+  .op.bien{border-color:var(--ok);background:#e7f5ef}
+  .op.mal{border-color:var(--no);background:#fdeceb}
+  .op .marca{position:absolute;right:8px;top:4px;font-size:20px;font-weight:800}
+  .op:disabled{cursor:default}
+  .op.mal:disabled{opacity:.75}
+  .nota{margin:-4px 0 0;font-size:15px;color:#3d5563}
+  .devolucion{font-size:17px;line-height:1.4;border-radius:10px;padding:10px 12px;min-height:76px;background:#eefaf8;border-left:5px solid var(--agua2)}
+  .devolucion.bien{background:#e7f5ef;border-left-color:var(--ok)}
+  .devolucion.mal{background:#fff5cc;border-left-color:var(--amarillo)}
+  .devolucion strong{display:block;margin-bottom:2px}
+  .nav{display:flex;gap:10px;justify-content:space-between;margin-top:auto}
+  .btn{font:inherit;font-size:16px;font-weight:700;border-radius:10px;padding:9px 16px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul)}
+  .btn.prim{background:var(--azul);color:#fff}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  button:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+  .final{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+  .final h2{margin:0;font-size:28px}
+  .final p{margin:0;font-size:19px;max-width:560px;line-height:1.4}
+  .oculto{display:none!important}
+  @media (max-width:760px){
+    .cuerpo{grid-template-columns:1fr;grid-template-rows:170px 1fr}
+    .pregunta{border-right:0;border-bottom:2px solid var(--gris);flex-direction:row}
+    .pregunta svg{width:150px;height:150px}
+    .pregunta p{font-size:16px}
+    .derecha{padding:8px 10px;gap:6px}
+    .derecha h2{font-size:17px}
+    .op{max-width:96px}
+    .devolucion{font-size:15px;min-height:60px;padding:6px 8px}
+    .barra h1{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<div class="app" aria-label="Actividad ¿Qué cambió con el pliegue?">
+  <div class="barra">
+    <h1>¿Qué cambió con el pliegue?</h1>
+    <div class="puntos" id="puntos" aria-hidden="true"></div>
+  </div>
+  <div class="cuerpo" id="cuerpo">
+    <div class="pregunta">
+      <svg id="hoja" width="250" height="250" viewBox="0 0 250 250" role="img"></svg>
+      <p id="textoPregunta">Si doblamos la parte amarilla por la línea punteada…</p>
+    </div>
+    <div class="derecha">
+      <h2 id="titulo">¿Qué forma quedará? Anticipen y elijan una opción.</h2>
+      <div class="opciones" id="opciones"></div>
+      <p class="nota">En las opciones, el verde agua muestra el dorso del papel.</p>
+      <div class="devolucion" id="devolucion" aria-live="polite">Observen qué parte del papel se mueve y hacia dónde.</div>
+      <div class="nav">
+        <button class="btn" id="anterior">← Anterior</button>
+        <span id="contador" style="align-self:center;font-weight:700;font-size:16px"></span>
+        <button class="btn prim" id="siguiente">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+  <div class="final oculto" id="final">
+    <h2>¡Revisaron las seis situaciones!</h2>
+    <p>Cada pliegue cambió la forma del papel. Vuelvan a mirar las situaciones que les costaron más y conversen: ¿qué tuvieron en cuenta para anticipar?</p>
+    <div style="display:flex;gap:10px"><button class="btn" id="revisar">Revisar las situaciones</button><button class="btn prim" id="otraVez">Empezar otra vez</button></div>
+  </div>
+</div>
+<script>
+/* Motor de plegado 2D · Experiencias STEM+ · "Una sorpresa entre pliegues"
+   La hoja original es el cuadrado [0,1]x[0,1]. Cada capa guarda su polígono
+   (en coordenadas de pantalla) y la transformación afín que la lleva desde la hoja original. */
+var Pliegue = (function () {
+  var EPS = 1e-7;
+  var S2 = Math.SQRT1_2;
+
+  /* Pliegues disponibles: línea (punto p y normal n). Se mueve el papel que queda del lado de n. */
+  var PRESETS = {
+    mitadV:   { nombre: 'Doblar por la mitad (derecha sobre izquierda)', p: [0.5, 0], n: [1, 0] },
+    mitadH:   { nombre: 'Doblar por la mitad (abajo sobre arriba)', p: [0, 0.5], n: [0, 1] },
+    diagA:    { nombre: 'Doblar por la diagonal (esquina inferior izquierda arriba)', p: [0, 0], n: [-S2, S2] },
+    diagB:    { nombre: 'Doblar por la diagonal (esquina inferior derecha arriba)', p: [0.5, 0.5], n: [S2, S2] },
+    esqSI:    { nombre: 'Llevar la esquina superior izquierda al centro', p: [0.25, 0.25], n: [-S2, -S2] },
+    esqSD:    { nombre: 'Llevar la esquina superior derecha al centro', p: [0.75, 0.25], n: [S2, -S2] },
+    esqII:    { nombre: 'Llevar la esquina inferior izquierda al centro', p: [0.25, 0.75], n: [-S2, S2] },
+    esqID:    { nombre: 'Llevar la esquina inferior derecha al centro', p: [0.75, 0.75], n: [S2, S2] },
+    bordeI:   { nombre: 'Llevar el borde izquierdo al centro', p: [0.25, 0], n: [-1, 0] },
+    bordeD:   { nombre: 'Llevar el borde derecho al centro', p: [0.75, 0], n: [1, 0] },
+    bordeS:   { nombre: 'Llevar el borde de arriba al centro', p: [0, 0.25], n: [0, -1] },
+    bordeInf: { nombre: 'Llevar el borde de abajo al centro', p: [0, 0.75], n: [0, 1] }
+  };
+
+  function ident() { return [1, 0, 0, 1, 0, 0]; } // [a,b,c,d,e,f]: x' = a x + c y + e ; y' = b x + d y + f
+  function apply(M, pt) { return [M[0] * pt[0] + M[2] * pt[1] + M[4], M[1] * pt[0] + M[3] * pt[1] + M[5]]; }
+  function mul(A, B) { // A∘B
+    return [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1],
+      A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3],
+      A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+  }
+  function inv(M) {
+    var det = M[0] * M[3] - M[1] * M[2];
+    var a = M[3] / det, b = -M[1] / det, c = -M[2] / det, d = M[0] / det;
+    return [a, b, c, d, -(a * M[4] + c * M[5]), -(b * M[4] + d * M[5])];
+  }
+  function reflection(p, n) { // reflexión respecto de la recta que pasa por p con normal unitaria n
+    var a = 1 - 2 * n[0] * n[0], b = -2 * n[0] * n[1], d = 1 - 2 * n[1] * n[1];
+    var k = 2 * (n[0] * p[0] + n[1] * p[1]);
+    return [a, b, b, d, k * n[0], k * n[1]];
+  }
+  function side(p, n, pt) { return (pt[0] - p[0]) * n[0] + (pt[1] - p[1]) * n[1]; }
+  function clip(poly, p, n, keepPositive) {
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var A = poly[i], B = poly[(i + 1) % poly.length];
+      var sa = side(p, n, A), sb = side(p, n, B);
+      if (!keepPositive) { sa = -sa; sb = -sb; }
+      var ina = sa >= -EPS, inb = sb >= -EPS;
+      if (ina) out.push(A);
+      if ((sa > EPS && sb < -EPS) || (sa < -EPS && sb > EPS)) {
+        var t = sa / (sa - sb);
+        out.push([A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1])]);
+      }
+    }
+    return dedupe(out);
+  }
+  function dedupe(poly) {
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var q = poly[i], last = out[out.length - 1];
+      if (!last || Math.abs(last[0] - q[0]) > 1e-9 || Math.abs(last[1] - q[1]) > 1e-9) out.push(q);
+    }
+    if (out.length > 1) {
+      var f = out[0], l = out[out.length - 1];
+      if (Math.abs(f[0] - l[0]) < 1e-9 && Math.abs(f[1] - l[1]) < 1e-9) out.pop();
+    }
+    return out;
+  }
+  function area(poly) {
+    var s = 0;
+    for (var i = 0; i < poly.length; i++) { var A = poly[i], B = poly[(i + 1) % poly.length]; s += A[0] * B[1] - B[0] * A[1]; }
+    return Math.abs(s) / 2;
+  }
+  function onLine(poly, p, n) { return poly.filter(function (q) { return Math.abs(side(p, n, q)) < 1e-6; }); }
+
+  function nuevaHoja() {
+    return { capas: [{ poly: [[0, 0], [1, 0], [1, 1], [0, 1]], M: ident() }], marcas: [], plana: true };
+  }
+  function clonar(e) { return JSON.parse(JSON.stringify(e)); }
+
+  /* Pliega el estado e según el preset. Devuelve un estado nuevo o null si no hay papel para mover. */
+  function plegar(e, id) {
+    var f = PRESETS[id]; if (!f) return null;
+    var p = f.p, n = f.n, R = reflection(p, n);
+    var quietas = [], movidas = [], marcas = e.marcas.slice(), seMovio = false;
+    e.capas.forEach(function (c) {
+      var mov = clip(c.poly, p, n, true), qui = clip(c.poly, p, n, false);
+      var aMov = mov.length > 2 ? area(mov) : 0, aQui = qui.length > 2 ? area(qui) : 0;
+      if (aMov > 1e-6) {
+        seMovio = true;
+        movidas.push({ poly: mov.map(function (q) { return apply(R, q); }), M: mul(R, c.M) });
+        // marca del pliegue sobre esta capa (en coordenadas de la hoja original)
+        var pts = onLine(mov, p, n);
+        if (pts.length >= 2) {
+          var dir = [-n[1], n[0]];
+          pts.sort(function (A, B) { return (A[0] * dir[0] + A[1] * dir[1]) - (B[0] * dir[0] + B[1] * dir[1]); });
+          var Mi = inv(c.M), a = apply(Mi, pts[0]), b = apply(Mi, pts[pts.length - 1]);
+          if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) marcas.push([a, b]);
+        }
+      }
+      if (aQui > 1e-6) quietas.push({ poly: qui, M: c.M });
+    });
+    if (!seMovio) return null;
+    // al plegar, las capas que se mueven quedan arriba y en orden invertido
+    return { capas: quietas.concat(movidas.reverse()), marcas: marcas, plana: false };
+  }
+
+  function desplegar(e) { return { capas: nuevaHoja().capas, marcas: e.marcas.slice(), plana: true }; }
+
+  /* ¿Cuánto cubren las marcas un tramo de recta? (para detectar si quedó delimitada una base) */
+  function cobertura(marcas, eje, valor, desde, hasta) {
+    var tramos = [];
+    marcas.forEach(function (m) {
+      var a = m[0], b = m[1];
+      if (eje === 'x' && Math.abs(a[0] - valor) < 0.01 && Math.abs(b[0] - valor) < 0.01) tramos.push([Math.min(a[1], b[1]), Math.max(a[1], b[1])]);
+      if (eje === 'y' && Math.abs(a[1] - valor) < 0.01 && Math.abs(b[1] - valor) < 0.01) tramos.push([Math.min(a[0], b[0]), Math.max(a[0], b[0])]);
+    });
+    tramos.sort(function (A, B) { return A[0] - B[0]; });
+    var cubierto = 0, cur = desde;
+    tramos.forEach(function (t) {
+      var s = Math.max(t[0], cur), f = Math.min(t[1], hasta);
+      if (f > s) { cubierto += f - s; cur = f; }
+    });
+    return cubierto / (hasta - desde);
+  }
+  function hayBase(marcas) {
+    return cobertura(marcas, 'x', 0.25, 0.25, 0.75) > 0.95 && cobertura(marcas, 'x', 0.75, 0.25, 0.75) > 0.95 &&
+      cobertura(marcas, 'y', 0.25, 0.25, 0.75) > 0.95 && cobertura(marcas, 'y', 0.75, 0.25, 0.75) > 0.95;
+  }
+
+  /* Contorno de la forma plegada como polígonos (para dibujar). */
+  function svgCapas(e, escala, off, opciones) {
+    opciones = opciones || {};
+    var frente = opciones.frente || '#FFF6CF', dorso = opciones.dorso || '#8DE2D6', borde = opciones.borde || '#153244';
+    return e.capas.map(function (c) {
+      var det = c.M[0] * c.M[3] - c.M[1] * c.M[2];
+      var pts = c.poly.map(function (q) { return (off + q[0] * escala).toFixed(2) + ',' + (off + q[1] * escala).toFixed(2); }).join(' ');
+      return '<polygon points="' + pts + '" fill="' + (det > 0 ? frente : dorso) + '" stroke="' + borde + '" stroke-width="2" stroke-linejoin="round"/>';
+    }).join('');
+  }
+  function svgMarcas(e, escala, off, color) {
+    return e.marcas.map(function (m) {
+      return '<line x1="' + (off + m[0][0] * escala).toFixed(2) + '" y1="' + (off + m[0][1] * escala).toFixed(2) +
+        '" x2="' + (off + m[1][0] * escala).toFixed(2) + '" y2="' + (off + m[1][1] * escala).toFixed(2) +
+        '" stroke="' + (color || '#79C7C3') + '" stroke-width="2.5" stroke-dasharray="7 5" stroke-linecap="round"/>';
+    }).join('');
+  }
+  /* Ícono pequeño de cada pliegue: cuadrado, línea de plegado y flecha */
+  function svgIcono(id, tam) {
+    var f = PRESETS[id], t = tam || 40, m = 5, s = t - 2 * m;
+    var p = f.p, n = f.n, d = [-n[1], n[0]];
+    // extremos de la recta recortados al cuadrado
+    var pts = [];
+    [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]].forEach(function (E) {
+      var A = [E[0], E[1]], B = [E[2], E[3]];
+      var sa = side(p, n, A), sb = side(p, n, B);
+      if (Math.abs(sa) < 1e-9) pts.push(A);
+      if ((sa > 0 && sb < 0) || (sa < 0 && sb > 0)) { var k = sa / (sa - sb); pts.push([A[0] + k * (B[0] - A[0]), A[1] + k * (B[1] - A[1])]); }
+    });
+    var mov = clip([[0, 0], [1, 0], [1, 1], [0, 1]], p, n, true);
+    var cx = 0, cy = 0; mov.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= mov.length; cy /= mov.length;
+    var R = reflection(p, n), dst = apply(R, [cx, cy]);
+    function X(v) { return (m + v * s).toFixed(1); }
+    var movPts = mov.map(function (q) { return X(q[0]) + ',' + X(q[1]); }).join(' ');
+    var out = '<svg viewBox="0 0 ' + t + ' ' + t + '" width="' + t + '" height="' + t + '" aria-hidden="true">' +
+      '<rect x="' + m + '" y="' + m + '" width="' + s + '" height="' + s + '" fill="#FFF6CF" stroke="#153244" stroke-width="1.5"/>' +
+      '<polygon points="' + movPts + '" fill="#FFCC00" opacity=".75"/>';
+    if (pts.length >= 2) out += '<line x1="' + X(pts[0][0]) + '" y1="' + X(pts[0][1]) + '" x2="' + X(pts[1][0]) + '" y2="' + X(pts[1][1]) + '" stroke="#153244" stroke-width="1.6" stroke-dasharray="3 2"/>';
+    out += '<line x1="' + X(cx) + '" y1="' + X(cy) + '" x2="' + X(dst[0]) + '" y2="' + X(dst[1]) + '" stroke="#153244" stroke-width="1.8" marker-end="url(#fl-' + id + ')"/>' +
+      '<defs><marker id="fl-' + id + '" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#153244"/></marker></defs></svg>';
+    return out;
+  }
+
+  return { PRESETS: PRESETS, nuevaHoja: nuevaHoja, clonar: clonar, plegar: plegar, desplegar: desplegar,
+    hayBase: hayBase, svgCapas: svgCapas, svgMarcas: svgMarcas, svgIcono: svgIcono, reflection: reflection, side: side, clip: clip, apply: apply };
+})();
+
+(function(){
+  var E = Pliegue;
+  var SITUACIONES = [
+    { inicio: [], pliegue: 'mitadV', opciones: [['mitadV'], ['diagB'], ['mitadV','mitadH']],
+      explica: 'Al doblar por la mitad, el cuadrado se transforma en un rectángulo: queda la mitad de ancho y con dos capas de papel.' },
+    { inicio: [], pliegue: 'diagB', opciones: [['diagB'], ['mitadH'], ['esqID']],
+      explica: 'Al doblar por la diagonal, el cuadrado se transforma en un triángulo.' },
+    { inicio: [], pliegue: 'esqSI', opciones: [['esqSI'], ['diagA'], ['bordeI']],
+      explica: 'Al llevar una esquina al centro, el cuadrado pierde un vértice y aparece un lado nuevo: queda una figura de cinco lados.' },
+    { inicio: ['esqSI','esqSD','esqII'], pliegue: 'esqID', opciones: [['esqSI','esqSD','esqII','esqID'], ['esqSI','esqSD','esqII'], ['diagB']],
+      explica: 'Con las cuatro esquinas en el centro se forma un cuadrado más chico, girado respecto de la hoja original.' },
+    { inicio: ['mitadV'], pliegue: 'mitadH', opciones: [['mitadV','mitadH'], ['mitadV','bordeI'], ['mitadV','diagA']],
+      explica: 'Al doblar por la mitad y otra vez por la mitad, se forma un cuadrado más chico con cuatro capas de papel.' },
+    { inicio: [], pliegue: 'bordeI', opciones: [['bordeI'], ['mitadV'], ['bordeI','bordeD']],
+      explica: 'Al llevar un borde al centro, se forma un rectángulo que ocupa tres cuartos del ancho de la hoja. Una parte queda con dos capas de papel.' }
+  ];
+  function desde(seq){ var e = E.nuevaHoja(); seq.forEach(function(id){ e = E.plegar(e, id) || e; }); return e; }
+  // orden fijo de opciones mezclado una sola vez
+  var orden = SITUACIONES.map(function(s, i){ var o = [0,1,2]; var rot = [1,2,0,2,0,1][i]; return o.map(function(k){ return (k + rot) % 3; }); });
+  var actual = 0, resueltas = SITUACIONES.map(function(){ return false; }), errores = SITUACIONES.map(function(){ return []; });
+  var hoja = document.getElementById('hoja'), opc = document.getElementById('opciones'), dev = document.getElementById('devolucion');
+
+  function dibujarPregunta(s){
+    var e = desde(s.inicio), f = E.PRESETS[s.pliegue], esc = 190, off = 30;
+    var svg = '<rect x="'+off+'" y="'+off+'" width="'+esc+'" height="'+esc+'" fill="none" stroke="#b8c7cf" stroke-width="1.5" stroke-dasharray="4 4"/>' + E.svgCapas(e, esc, off);
+    // parte que se mueve
+    e.capas.forEach(function(c){
+      var m = E.clip(c.poly, f.p, f.n, true);
+      if (m.length > 2) svg += '<polygon points="' + m.map(function(q){ return (off + q[0]*esc) + ',' + (off + q[1]*esc); }).join(' ') + '" fill="#FFCC00" fill-opacity=".85" stroke="#153244" stroke-width="2"/>';
+    });
+    // línea de plegado recortada al cuadrado
+    var pts = [];
+    [[0,0,1,0],[1,0,1,1],[1,1,0,1],[0,1,0,0]].forEach(function(L){
+      var A=[L[0],L[1]],B=[L[2],L[3]],sa=E.side(f.p,f.n,A),sb=E.side(f.p,f.n,B);
+      if (Math.abs(sa)<1e-9) pts.push(A);
+      if ((sa>0&&sb<0)||(sa<0&&sb>0)){ var k=sa/(sa-sb); pts.push([A[0]+k*(B[0]-A[0]),A[1]+k*(B[1]-A[1])]); }
+    });
+    if (pts.length >= 2) svg += '<line x1="'+(off+pts[0][0]*esc)+'" y1="'+(off+pts[0][1]*esc)+'" x2="'+(off+pts[1][0]*esc)+'" y2="'+(off+pts[1][1]*esc)+'" stroke="#153244" stroke-width="3" stroke-dasharray="9 6"/>';
+    // flecha desde la parte que se mueve
+    var mov = E.clip([[0,0],[1,0],[1,1],[0,1]], f.p, f.n, true), cx=0, cy=0;
+    mov.forEach(function(q){ cx+=q[0]; cy+=q[1]; }); cx/=mov.length; cy/=mov.length;
+    var d = E.apply(E.reflection(f.p, f.n), [cx, cy]);
+    svg += '<defs><marker id="flq" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#c0392b"/></marker></defs>';
+    svg += '<path d="M'+(off+cx*esc)+','+(off+cy*esc)+' Q'+(off+(cx+d[0])/2*esc+ (d[1]-cy)*30)+','+(off+(cy+d[1])/2*esc - (d[0]-cx)*30)+' '+(off+d[0]*esc)+','+(off+d[1]*esc)+'" fill="none" stroke="#c0392b" stroke-width="3.5" marker-end="url(#flq)"/>';
+    hoja.innerHTML = svg;
+    hoja.setAttribute('aria-label', 'Hoja con una línea de plegado. ' + f.nombre + '.');
+  }
+  function figura(seq, tam){
+    var e = desde(seq), esc = tam - 24;
+    return '<svg viewBox="0 0 '+tam+' '+tam+'" width="'+tam+'" height="'+tam+'" aria-hidden="true"><rect x="12" y="12" width="'+esc+'" height="'+esc+'" fill="none" stroke="#c9d5db" stroke-width="1.5" stroke-dasharray="4 4"/>' + E.svgCapas(e, esc, 12) + '</svg>';
+  }
+  function pintar(){
+    var s = SITUACIONES[actual];
+    document.getElementById('final').classList.add('oculto');
+    document.getElementById('cuerpo').classList.remove('oculto');
+    dibujarPregunta(s);
+    opc.innerHTML = '';
+    orden[actual].forEach(function(k, pos){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'op';
+      b.innerHTML = '<span class="letra">' + 'ABC'[pos] + '</span>' + figura(s.opciones[k], 132) + '<span class="marca"></span>';
+      b.setAttribute('aria-label', 'Opción ' + 'ABC'[pos]);
+      if (resueltas[actual]){ b.disabled = true; if (k === 0){ b.classList.add('bien'); b.querySelector('.marca').textContent = '✓'; } }
+      if (errores[actual].indexOf(k) >= 0){ b.classList.add('mal'); b.disabled = true; b.querySelector('.marca').textContent = '✗'; }
+      b.onclick = function(){ elegir(k, b); };
+      opc.appendChild(b);
+    });
+    if (resueltas[actual]){ dev.className = 'devolucion bien'; dev.innerHTML = '<strong>✓ ¡Bien anticipado!</strong>' + s.explica; }
+    else { dev.className = 'devolucion'; dev.textContent = 'Observen qué parte del papel se mueve y hacia dónde. Después elijan la forma que creen que quedará.'; }
+    document.getElementById('contador').textContent = 'Situación ' + (actual + 1) + ' de ' + SITUACIONES.length;
+    document.getElementById('anterior').disabled = actual === 0;
+    document.getElementById('siguiente').textContent = actual === SITUACIONES.length - 1 ? 'Terminar' : 'Siguiente →';
+    var p = document.getElementById('puntos'); p.innerHTML = '';
+    SITUACIONES.forEach(function(_, i){ var d = document.createElement('i'); if (resueltas[i]) d.className = 'hecho'; if (i === actual) d.className = 'actual'; p.appendChild(d); });
+    var t = document.createElement('span'); t.textContent = ' ' + (actual + 1) + '/' + SITUACIONES.length; p.appendChild(t);
+  }
+  function elegir(k, b){
+    var s = SITUACIONES[actual];
+    if (k === 0){
+      resueltas[actual] = true; pintar();
+      var bien = opc.querySelector('.bien'); if (bien) bien.focus();
+    } else {
+      errores[actual].push(k); b.classList.add('mal'); b.disabled = true; b.querySelector('.marca').textContent = '✗';
+      dev.className = 'devolucion mal';
+      dev.innerHTML = '<strong>Todavía no.</strong>Miren otra vez la parte amarilla: ¿hacia dónde se mueve y dónde queda después de doblarla? Vuelvan a intentarlo.';
+    }
+  }
+  document.getElementById('anterior').onclick = function(){ if (actual > 0){ actual--; pintar(); } };
+  document.getElementById('siguiente').onclick = function(){
+    if (actual < SITUACIONES.length - 1){ actual++; pintar(); }
+    else { document.getElementById('cuerpo').classList.add('oculto'); document.getElementById('final').classList.remove('oculto'); document.getElementById('revisar').focus(); }
+  };
+  document.getElementById('revisar').onclick = function(){ actual = 0; pintar(); };
+  document.getElementById('otraVez').onclick = function(){ actual = 0; resueltas = resueltas.map(function(){ return false; }); errores = errores.map(function(){ return []; }); pintar(); };
+  pintar();
+})();
+</script>
+</body>
+</html>
