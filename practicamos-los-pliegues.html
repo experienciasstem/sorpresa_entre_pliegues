@@ -38,6 +38,9 @@
   .msj{font-size:17px;line-height:1.35;background:#eefaf8;border-left:5px solid var(--agua2);border-radius:8px;padding:8px 10px;min-height:52px}
   .msj.aviso{background:#fff5cc;border-left-color:var(--amarillo)}
   .msj.ok{background:#e3f7f3;border-left-color:#2a9d8f}
+  @keyframes latido{0%,100%{box-shadow:0 0 0 0 rgba(255,204,0,.9)}50%{box-shadow:0 0 0 6px rgba(255,204,0,.35)}}
+  .btn.latido{animation:latido 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){.btn.latido{animation:none;outline:3px solid var(--amarillo)}}
   .pruebas{display:flex;align-items:center;gap:8px}
   .pruebas span{font-size:15px;font-weight:600}
   .mini{width:46px;height:46px;border:2px solid var(--gris);border-radius:8px;background:#fff;padding:2px;cursor:pointer}
@@ -431,10 +434,12 @@ var Pliegue = (function () {
   }
   function avisoGrilla(){
     var grilla = E.hayGrillaMasu(estado.marcas);
-    if (grilla && esPasoFinal(estado)){
-      if (!finalAvisado){ finalAvisado = true; aviso('¡Listo! Llegaron hasta el minuto 4:45 del video. Lo que sigue (aplastar las puntas y levantar las paredes) no se puede hacer en la pantalla: continúen con su hoja de papel.', 'ok'); }
+    if (esPasoFinal(estado)){
+      if (!finalAvisado){ finalAvisado = true; aviso('¡Listo! Llegaron hasta el minuto 4:45 del video. Toquen “Desplegar” para abrir la hoja y ver todas las marcas que dejaron los pliegues.', 'ok'); document.getElementById('desplegar').classList.add('latido'); }
       return true;
     }
+    document.getElementById('desplegar').classList.remove('latido');
+    if (finalAvisado && estado.plana){ finalAvisado = false; aviso('Estas son todas las marcas de la Caja Masu. Lo que sigue (aplastar las puntas y levantar las paredes) no se puede hacer en la pantalla: continúen con su hoja de papel, desde el minuto 4:45 del video.', 'ok'); return true; }
     finalAvisado = false;
     if (grilla && grillaAvisada < 2){ grillaAvisada++; aviso('¡Muy bien! Ya quedó marcada la grilla, como en el minuto 3:54 del video. Sigan: abran dos puntas opuestas y lleven los bordes al centro.', 'ok'); return true; }
     if (!grilla) grillaAvisada = 0;
