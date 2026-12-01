@@ -17,25 +17,27 @@
   .modos{display:flex;gap:6px;background:rgba(255,255,255,.12);padding:4px;border-radius:999px}
   .modos button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:transparent;color:#fff;cursor:pointer}
   .modos button[aria-pressed="true"]{background:var(--amarillo);color:var(--azul)}
-  .cuerpo{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}
+  .cuerpo{flex:1;display:grid;grid-template-columns:1fr 330px;grid-template-rows:minmax(0,1fr);min-height:0}
   .lienzo{position:relative;background:#f7fafb;border-right:2px solid var(--gris);display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
   .rot{position:absolute;top:8px;left:10px;font-size:15px;font-weight:700;background:#fff;border:1.5px solid var(--gris);border-radius:999px;padding:2px 10px;z-index:1}
   .cont{position:absolute;top:8px;right:10px;font-size:17px;font-weight:800;background:var(--azul);color:#fff;border-radius:12px;padding:6px 12px;z-index:1}
   .ley{position:absolute;bottom:8px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
   .ley i{display:inline-block;width:14px;height:14px;border:1.5px solid var(--azul);border-radius:3px;vertical-align:-2px;margin-right:4px}
-  .panel{padding:10px 12px;display:flex;flex-direction:column;gap:9px;min-width:0}
-  .fila h2{margin:0 0 5px;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#3d5563}
+  .panel{padding:8px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+  .fila h2{margin:0 0 3px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#3d5563}
   .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chips button,.btn{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:10px;padding:6px 9px;cursor:pointer}
+  .chips button,.btn{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:10px;padding:5px 8px;cursor:pointer}
   .chips button[aria-pressed="true"]{background:var(--amarillo);border-color:var(--amarillo)}
   .btn.prim{background:var(--azul);color:#fff}
   .btn:disabled{opacity:.35;cursor:not-allowed}
   .acciones{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .ant{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+  .ant{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
   .ant input{width:64px;font:inherit;font-size:17px;font-weight:700;padding:4px 6px;border:2px solid var(--azul);border-radius:8px;color:var(--azul)}
+  .otra{display:flex;gap:10px;font-size:15px;font-weight:600}
+  .otra input{width:58px;font:inherit;font-size:16px;font-weight:700;padding:3px 5px;border:2px solid var(--azul);border-radius:8px;color:var(--azul)}
   .tog{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;cursor:pointer}
   .tog input{width:20px;height:20px;accent-color:var(--azul)}
-  .msj{min-height:42px;font-size:15px;line-height:1.35;background:#eef0fa;border-left:4px solid #596cca;border-radius:6px;padding:6px 8px}
+  .msj{min-height:0;font-size:15px;line-height:1.35;background:#eef0fa;border-left:4px solid #596cca;border-radius:6px;padding:6px 8px}
   .msj:empty{background:transparent;border-color:transparent}
   button:focus-visible,input:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
   svg{display:block;max-width:100%;max-height:100%}
@@ -74,7 +76,8 @@
     <div class="panel">
       <div class="fila"><h2>Caja</h2><div class="chips" id="cajas" role="group" aria-label="Elegir caja"></div></div>
       <div class="fila"><h2>Tarjeta</h2><div class="chips" id="tarjetas" role="group" aria-label="Elegir tarjeta"></div></div>
-      <label class="tog"><input type="checkbox" id="chkPleg"> Tarjeta plegada por la mitad</label>
+      <div class="fila" id="filaOtra" hidden><h2>Medidas</h2><div class="otra"><label>Ancho <input type="number" id="oA" min="1" max="30" step="0.5" value="8" inputmode="decimal"> cm</label><label>Alto <input type="number" id="oB" min="1" max="30" step="0.5" value="6" inputmode="decimal"> cm</label></div></div>
+      <div class="fila"><h2>Plegado</h2><div class="chips" id="plegados" role="group" aria-label="Cómo está plegada la tarjeta"></div></div>
       <div id="zCubrir" style="display:contents">
         <label class="ant">Anticipación: ¿cuántas tarjetas hacen falta? <input type="number" id="ant" min="0" max="99" inputmode="numeric" aria-label="Cantidad de tarjetas que anticipan"></label>
         <div class="acciones">
@@ -97,21 +100,28 @@
   // Cajas medidas en clase: lado interior aproximado de la base.
   const CAJAS=[{id:'15',nombre:'Hoja de 15 cm',lado:5.3},{id:'20',nombre:'Hoja de 20 cm',lado:7.1},{id:'25',nombre:'Hoja de 25 cm',lado:8.8}];
   // Formatos de tarjeta disponibles para la producción final (ancho × alto).
-  const TARJETAS=[{id:'A',a:10,b:7},{id:'B',a:9,b:6},{id:'C',a:7,b:5}];
+  // Formatos sugeridos. La docente puede cargar otra medida con «Otra medida».
+  const TARJETAS=[{id:'A',a:10,b:7},{id:'B',a:7,b:5},{id:'C',a:9,b:9},{id:'O',otra:true,a:8,b:6}];
+  const PLEGADOS=[{id:0,txt:'Sin plegar'},{id:1,txt:'Por la mitad'},{id:2,txt:'En cuatro'}];
   // ===========================================
   const ESC=24, OX=40, OY=50; // px por cm y origen de la base
   const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
   const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
   const fmt=v=>(Math.round(v*10)/10).toString().replace('.',',');
-  let caja=CAJAS[1], tarj=TARJETAS[2], plegada=false, girada=false, n=0, modo='cubrir', probado=false;
+  let caja=CAJAS[1], tarj=TARJETAS[2], plegado=PLEGADOS[0], girada=false, n=0, modo='cubrir', probado=false;
   const sv=$('sv');
 
   function chips(cont,lista,txt,sel,on){lista.forEach(x=>{const b=document.createElement('button');b.textContent=txt(x);b.setAttribute('aria-pressed',x===sel());
     b.onclick=()=>{on(x);[...cont.children].forEach((c,i)=>c.setAttribute('aria-pressed',lista[i]===sel()));reiniciar()};cont.appendChild(b)})}
   chips($('cajas'),CAJAS,x=>x.id+' cm',()=>caja,x=>caja=x);
-  chips($('tarjetas'),TARJETAS,x=>fmt(x.a)+' × '+fmt(x.b),()=>tarj,x=>tarj=x);
+  chips($('tarjetas'),TARJETAS,x=>x.otra?'Otra medida':fmt(x.a)+' × '+fmt(x.b),()=>tarj,x=>{tarj=x;$('filaOtra').hidden=!x.otra});
+  chips($('plegados'),PLEGADOS,x=>x.txt,()=>plegado,x=>plegado=x);
+  const leerOtra=()=>{const o=TARJETAS[3];const v=i=>Math.min(30,Math.max(1,parseFloat(String($(i).value).replace(',','.'))||1));o.a=v('oA');o.b=v('oB')};
+  ['oA','oB'].forEach(i=>$(i).addEventListener('input',()=>{leerOtra();reiniciar()}));
 
-  function medidas(){let a=tarj.a,b=tarj.b;if(plegada){a=a/2;} // se pliega por la mitad del lado largo
+  function medidas(){let a=Math.max(tarj.a,tarj.b),b=Math.min(tarj.a,tarj.b);
+    if(plegado.id===1){a=a/2;}            // por la mitad: se dobla el lado largo
+    if(plegado.id===2){a=a/2;b=b/2;}      // en cuatro: se doblan los dos lados
     let w=Math.max(a,b),h=Math.min(a,b);if(girada)[w,h]=[h,w];return{w,h}}
   function reiniciar(){n=0;probado=false;$('msj').textContent='';dibujar()}
 
@@ -158,7 +168,7 @@
     const mx=630-w*ESC*0.5, my=400-50-h*ESC*0.5;
     const tm=el('g',{},sv);
     el('rect',{x:mx,y:my,width:w*ESC*0.5,height:h*ESC*0.5,fill:'#FFCC00',stroke:'#153244','stroke-width':1.5,rx:2},tm);
-    const tt=el('text',{x:630,y:my-6,'text-anchor':'end',class:'cota'},tm);tt.textContent=(plegada?'Plegada: ':'Tarjeta: ')+fmt(w)+' × '+fmt(h)+' cm';
+    const tt=el('text',{x:630,y:my-6,'text-anchor':'end',class:'cota'},tm);tt.textContent=(plegado.id?'Plegada: ':'Tarjeta: ')+fmt(w)+' × '+fmt(h)+' cm';
     const tt2=el('text',{x:630,y:my+h*ESC*0.5+16,'text-anchor':'end',style:'font-size:12px',fill:'#3d5563'},tm);tt2.textContent='(dibujo de muestra, más chico)';
     sv.setAttribute('aria-label','Base de la caja de '+fmt(s)+' centímetros de lado'+(modo==='cubrir'?' con '+n+' tarjetas de '+fmt(w)+' por '+fmt(h)+' centímetros':''));
   }
@@ -168,7 +178,6 @@
   const girar=()=>{girada=!girada;n=0;probado=false;$('msj').textContent='';dibujar()};
   $('bGirar').onclick=girar;$('bGirar2').onclick=girar;
   $('bReset').onclick=()=>{$('ant').value='';reiniciar()};
-  $('chkPleg').onchange=e=>{plegada=e.target.checked;reiniciar()};
   $('bProbar').onclick=()=>{probado=true;const {w,h}=medidas(),s=caja.lado;dibujar();
     $('msj').textContent=(w<=s+1e-9&&h<=s+1e-9)?'La tarjeta queda apoyada sobre la base sin salirse de los bordes.':'Una parte de la tarjeta queda afuera de la base.'};
   function setModo(m){modo=m;$('mCubrir').setAttribute('aria-pressed',m==='cubrir');$('mEntra').setAttribute('aria-pressed',m==='entra');
