@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseñamos nuestra tarjeta · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--amarillo:#FFCC00;--azul:#153244;--agua:#8DE2D6;--agua2:#79C7C3;--gris:#e9edf1}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent}
+  body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
+  .app{max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 14px;min-height:54px}
+  .barra h1{margin:0;font-size:21px;font-weight:800}
+  .barra span{font-size:14px;font-weight:600;opacity:.9}
+  .cuerpo{flex:1;display:grid;grid-template-columns:1fr 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+  .escena{position:relative;background:#f7fafb;border-right:2px solid var(--gris);display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
+  .escena svg{display:block;touch-action:none}
+  .medida{position:absolute;bottom:8px;left:10px;font-size:14px;font-weight:700;background:#fff;border:1.5px solid var(--gris);border-radius:999px;padding:2px 10px}
+  .panel{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--gris)}
+  .tabs button{font:inherit;font-size:15px;font-weight:700;border:0;background:#fff;color:#3d5563;padding:10px 4px;cursor:pointer;border-bottom:3px solid transparent}
+  .tabs button[aria-selected="true"]{color:var(--azul);border-bottom-color:var(--amarillo)}
+  .sec{padding:10px 14px;display:flex;flex-direction:column;gap:9px;min-height:0;overflow:hidden}
+  .sec[hidden]{display:none}
+  .sec h2{margin:0;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#3d5563}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips button,.btn{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:10px;padding:5px 9px;cursor:pointer}
+  .chips button[aria-pressed="true"]{background:var(--amarillo);border-color:var(--amarillo)}
+  .btn.prim{background:var(--azul);color:#fff}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .colores{display:flex;gap:6px;flex-wrap:wrap}
+  .colores button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #c9d3da;cursor:pointer;padding:0}
+  .colores button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--azul)}
+  .otra{display:flex;gap:10px;font-size:15px;font-weight:600;align-items:center}
+  .otra input{width:58px;font:inherit;font-size:16px;font-weight:700;padding:3px 5px;border:2px solid var(--azul);border-radius:8px;color:var(--azul)}
+  textarea{width:100%;height:74px;resize:none;font:inherit;font-size:16px;padding:6px 8px;border:2px solid var(--azul);border-radius:10px;color:var(--azul)}
+  .nota{font-size:14px;line-height:1.35;background:#fff6cc;border-left:4px solid var(--amarillo);border-radius:6px;padding:6px 8px}
+  .figs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .figs button{border:2px solid var(--azul);background:#fff;border-radius:10px;padding:4px;cursor:pointer;height:40px}
+  .figs svg{width:100%;height:100%}
+  .fila{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+  .fila input[type=range]{flex:1;accent-color:var(--azul)}
+  .acc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .gris{color:#5b6d78;font-size:14px;margin:0}
+  .estado{font-size:14px;min-height:18px;margin:0}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,svg:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+  #imprimir{display:none}
+  @media print{
+    @page{margin:12mm}
+    body *{visibility:hidden}
+    .app{display:none}
+    #imprimir,#imprimir *{visibility:visible}
+    #imprimir{display:block;position:absolute;left:0;top:0}
+  }
+  @media (max-width:760px){
+    .cuerpo{grid-template-columns:1fr;grid-template-rows:180px minmax(0,1fr)}
+    .escena{border-right:0;border-bottom:2px solid var(--gris)}
+    .barra h1{font-size:16px}.barra span{display:none}
+    .sec{padding:6px 10px;gap:6px}
+    textarea{height:48px}
+    .tabs button{padding:7px 2px;font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barra"><h1>Diseñamos nuestra tarjeta</h1><span>Recuerden: no firmen la tarjeta</span></div>
+  <div class="cuerpo">
+    <div class="escena" id="escena">
+      <svg id="sv" role="img" aria-label="Vista previa de la tarjeta" tabindex="0"></svg>
+      <span class="medida" id="medida"></span>
+    </div>
+    <div class="panel">
+      <div class="tabs" role="tablist" aria-label="Opciones de diseño">
+        <button role="tab" aria-selected="true" aria-controls="sFormato" id="tFormato">Formato</button>
+        <button role="tab" aria-selected="false" aria-controls="sTexto" id="tTexto">Deseo</button>
+        <button role="tab" aria-selected="false" aria-controls="sFiguras" id="tFiguras">Figuras</button>
+        <button role="tab" aria-selected="false" aria-controls="sGuardar" id="tGuardar">Guardar</button>
+      </div>
+      <div class="sec" id="sFormato" role="tabpanel" aria-labelledby="tFormato">
+        <h2>Formato de la tarjeta</h2>
+        <div class="chips" id="formatos" role="group" aria-label="Formato"></div>
+        <div class="otra" id="otra" hidden><label>Ancho <input type="number" id="oA" min="3" max="25" step="0.5" value="8" inputmode="decimal"> cm</label><label>Alto <input type="number" id="oB" min="3" max="25" step="0.5" value="6" inputmode="decimal"> cm</label></div>
+        <h2>Orientación</h2>
+        <div class="chips" id="orient" role="group" aria-label="Orientación"></div>
+        <h2>Color de fondo</h2>
+        <div class="colores" id="cFondo" role="group" aria-label="Color de fondo"></div>
+      </div>
+      <div class="sec" id="sTexto" role="tabpanel" aria-labelledby="tTexto" hidden>
+        <h2>Escriban su deseo</h2>
+        <textarea id="deseo" maxlength="140" aria-label="Texto del deseo" placeholder="Te deseo…"></textarea>
+        <div class="fila"><h2>Tamaño</h2><div class="chips" id="tam" role="group" aria-label="Tamaño de la letra"></div></div>
+        <div class="fila"><h2>Lugar</h2><div class="chips" id="lugar" role="group" aria-label="Lugar del texto"></div></div>
+        <h2>Color de la letra</h2>
+        <div class="colores" id="cTexto" role="group" aria-label="Color de la letra"></div>
+      </div>
+      <div class="sec" id="sFiguras" role="tabpanel" aria-labelledby="tFiguras" hidden>
+        <h2>Agreguen figuras geométricas</h2>
+        <div class="figs" id="figs"></div>
+        <p class="gris" id="ayudaFig">Arrastren las figuras sobre la tarjeta. Tóquenlas para elegirlas.</p>
+        <h2>Color de la figura elegida</h2>
+        <div class="colores" id="cFig" role="group" aria-label="Color de la figura elegida"></div>
+        <div class="fila">Tamaño <input type="range" id="fTam" min="6" max="60" step="1" aria-label="Tamaño de la figura elegida"></div>
+        <div class="acc"><button class="btn" id="bGirar">Girar</button><button class="btn" id="bDup">Duplicar</button><button class="btn" id="bBorrar">Quitar</button></div>
+      </div>
+      <div class="sec" id="sGuardar" role="tabpanel" aria-labelledby="tGuardar" hidden>
+        <h2>Líneas para plegar</h2>
+        <div class="chips" id="pliegue" role="group" aria-label="Líneas para plegar"></div>
+        <div class="acc" style="grid-template-columns:1fr 1fr"><button class="btn prim" id="bImp">Imprimir en tamaño real</button><button class="btn" id="bPng">Descargar imagen</button></div>
+        <p class="estado" id="estado" aria-live="polite"></p>
+        <div class="nota">Si no tienen impresora, usen este diseño como modelo: corten un papel de la misma medida y reprodúzcanlo a mano.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="imprimir"></div>
+<script>
+(function(){
+  // ===== Formatos sugeridos (cm). «Otra medida» permite usar los que presente la docente. =====
+  const FORMATOS=[{id:'A',a:10,b:7},{id:'B',a:7,b:5},{id:'C',a:9,b:9},{id:'O',otra:true,a:8,b:6}];
+  const FONDOS=['#ffffff','#fff6cc','#FFCC00','#8DE2D6','#cfe8ff','#ece8ff','#ffd9d0','#153244'];
+  const TINTAS=['#153244','#ffffff','#c0392b','#596cca','#2e8b57','#7a3db8'];
+  const FIGCOL=['#FFCC00','#8DE2D6','#79C7C3','#596cca','#f28c8c','#b9aef0','#153244','#ffffff'];
+  const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),sv=$('sv');
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e};
+  const fmt=v=>(Math.round(v*10)/10).toString().replace('.',',');
+  const st={f:FORMATOS[0],vert:false,fondo:'#fff6cc',deseo:'',tam:1,lugar:'centro',tinta:'#153244',figs:[],sel:-1,pliegue:0};
+
+  // ----- figuras (coordenadas para un tamaño 1, centradas) -----
+  const reg=(n,r,off)=>Array.from({length:n},(_,k)=>{const a=off+k*2*Math.PI/n;return [Math.cos(a)*r,Math.sin(a)*r]});
+  const FIG={
+    circulo:{nombre:'Círculo',path:s=>`M ${-s/2} 0 a ${s/2} ${s/2} 0 1 0 ${s} 0 a ${s/2} ${s/2} 0 1 0 ${-s} 0 Z`},
+    cuadrado:{nombre:'Cuadrado',pts:s=>[[-s/2,-s/2],[s/2,-s/2],[s/2,s/2],[-s/2,s/2]]},
+    rectangulo:{nombre:'Rectángulo',pts:s=>[[-s/2,-s/4],[s/2,-s/4],[s/2,s/4],[-s/2,s/4]]},
+    triangulo:{nombre:'Triángulo',pts:s=>reg(3,s/1.73,-Math.PI/2).map(([x,y])=>[x,y+s*.12])},
+    rombo:{nombre:'Rombo',pts:s=>[[0,-s/2],[s*.33,0],[0,s/2],[-s*.33,0]]},
+    hexagono:{nombre:'Hexágono',pts:s=>reg(6,s/2,0)}
+  };
+  const pathDe=(f)=>{const d=FIG[f.t];if(d.path)return d.path(f.s);return 'M '+d.pts(f.s).map(p=>p.map(v=>v.toFixed(2)).join(' ')).join(' L ')+' Z'};
+
+  function dims(){const a=st.f.a,b=st.f.b;let W=Math.max(a,b)*10,H=Math.min(a,b)*10;if(st.vert)[W,H]=[H,W];return {W,H}} // mm
+  const TAM=[{t:'Chico',k:.075},{t:'Mediano',k:.1},{t:'Grande',k:.13}];
+  const meas=document.createElement('canvas').getContext('2d');
+  function lineas(W,H){const fs=Math.min(W,H)*TAM[st.tam].k;meas.font=`700 ${fs}px Archivo, Arial, sans-serif`;
+    const max=W-W*.16;const out=[];(st.deseo||'').split('\n').forEach(par=>{let l='';par.split(/\s+/).filter(Boolean).forEach(w=>{const t=l?l+' '+w:w;if(meas.measureText(t).width>max&&l){out.push(l);l=w}else l=t});out.push(l)});
+    while(out.length&&out[out.length-1]==='')out.pop();return {fs,out}}
+  function yTexto(H,n,fs){const alto=n*fs*1.25;if(st.lugar==='arriba')return H*.12+fs;if(st.lugar==='abajo')return H-H*.1-alto+fs;return (H-alto)/2+fs*.95}
+
+  // ----- dibujo en pantalla -----
+  function dibujar(){
+    const {W,H}=dims();const esc=$('escena');const pw=esc.clientWidth-40,ph=esc.clientHeight-50;const k=Math.max(1,Math.min(pw/W,ph/H));
+    sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.setAttribute('width',W*k);sv.setAttribute('height',H*k);sv.innerHTML='';
+    const defs=el('defs',{});const cp=el('clipPath',{id:'clip'},defs);el('rect',{width:W,height:H,rx:1.5},cp);
+    el('rect',{width:W,height:H,rx:1.5,fill:st.fondo});
+    const g=el('g',{'clip-path':'url(#clip)'});
+    st.figs.forEach((f,i)=>{const p=el('path',{d:pathDe(f),fill:f.c,stroke:f.c==='#ffffff'?'#c9d3da':'none','stroke-width':.4,transform:`translate(${f.x} ${f.y}) rotate(${f.r})`,'data-i':i,style:'cursor:grab'},g);
+      if(i===st.sel){el('path',{d:pathDe(f),fill:'none',stroke:'#596cca','stroke-width':Math.max(.5,1.6/k),'stroke-dasharray':`${3/k} ${2/k}`,transform:`translate(${f.x} ${f.y}) rotate(${f.r})`,'pointer-events':'none'},g)}});
+    const {fs,out}=lineas(W,H);let y=yTexto(H,out.length,fs);
+    out.forEach(l=>{const t=el('text',{x:W/2,y,'text-anchor':'middle','font-family':'Archivo, Arial, sans-serif','font-weight':700,'font-size':fs,fill:st.tinta,'pointer-events':'none'},g);t.textContent=l;y+=fs*1.25});
+    if(!st.deseo){const t=el('text',{x:W/2,y:H/2+2,'text-anchor':'middle','font-family':'Archivo, Arial, sans-serif','font-size':Math.min(W,H)*.07,fill:'#9aa9b2','pointer-events':'none'},g);t.textContent='Acá va su deseo'}
+    plegado(W,H,el,sv);
+    el('rect',{width:W,height:H,rx:1.5,fill:'none',stroke:'#153244','stroke-width':Math.max(.3,1.2/k)});
+    $('medida').textContent=fmt(W/10)+' × '+fmt(H/10)+' cm';
+    sv.setAttribute('aria-label','Tarjeta de '+fmt(W/10)+' por '+fmt(H/10)+' centímetros'+(st.deseo?' con el texto: '+st.deseo:'')+'. '+st.figs.length+' figuras.');
+    const s=st.figs[st.sel];['bGirar','bDup','bBorrar','fTam'].forEach(id=>$(id).disabled=!s);if(s)$('fTam').value=s.s;
+    [...$('cFig').children].forEach(b=>b.setAttribute('aria-pressed',!!s&&b.dataset.c===s.c));
+  }
+  function plegado(W,H,mk,parent){if(!st.pliegue)return;const d={stroke:'#153244','stroke-width':.4,'stroke-dasharray':'2 1.5',opacity:.8};
+    if(W>=H)mk('line',Object.assign({x1:W/2,y1:0,x2:W/2,y2:H},d),parent);else mk('line',Object.assign({x1:0,y1:H/2,x2:W,y2:H/2},d),parent);
+    if(st.pliegue===2){if(W>=H)mk('line',Object.assign({x1:0,y1:H/2,x2:W,y2:H/2},d),parent);else mk('line',Object.assign({x1:W/2,y1:0,x2:W/2,y2:H},d),parent)}}
+
+  // ----- controles -----
+  function chips(cont,lista,txt,on,act){cont.innerHTML='';lista.forEach((x,i)=>{const b=document.createElement('button');b.textContent=txt(x);b.onclick=()=>{on(x,i);marcar()};cont.appendChild(b)});
+    function marcar(){[...cont.children].forEach((b,i)=>b.setAttribute('aria-pressed',act(lista[i],i)));dibujar()}marcar();return marcar}
+  function colores(cont,lista,on,act,nombre){cont.innerHTML='';lista.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.dataset.c=c;b.setAttribute('aria-label',nombre+' '+c);b.onclick=()=>{on(c);[...cont.children].forEach(x=>x.setAttribute('aria-pressed',act(x.dataset.c)));dibujar()};cont.appendChild(b)});
+    [...cont.children].forEach(x=>x.setAttribute('aria-pressed',act(x.dataset.c)))}
+  let marcarOrient;
+  chips($('formatos'),FORMATOS,f=>f.otra?'Otra medida':fmt(f.a)+' × '+fmt(f.b),f=>{st.f=f;$('otra').hidden=!f.otra;marcarOrient&&marcarOrient();acomodar()},f=>f===st.f);
+  marcarOrient=chips($('orient'),[false,true],v=>v?'Vertical':'Horizontal',v=>{st.vert=v;acomodar()},v=>v===st.vert);
+  const leerOtra=()=>{const o=FORMATOS[3];const v=i=>Math.min(25,Math.max(3,parseFloat(String($(i).value).replace(',','.'))||3));o.a=v('oA');o.b=v('oB');acomodar();dibujar()};
+  ['oA','oB'].forEach(i=>$(i).addEventListener('input',leerOtra));
+  colores($('cFondo'),FONDOS,c=>st.fondo=c,c=>c===st.fondo,'Fondo');
+  colores($('cTexto'),TINTAS,c=>st.tinta=c,c=>c===st.tinta,'Letra');
+  chips($('tam'),TAM,x=>x.t,(x,i)=>st.tam=i,(x,i)=>i===st.tam);
+  chips($('lugar'),['arriba','centro','abajo'],x=>x[0].toUpperCase()+x.slice(1),x=>st.lugar=x,x=>x===st.lugar);
+  chips($('pliegue'),[0,1,2],x=>['Sin líneas','Por la mitad','En cuatro'][x],x=>st.pliegue=x,x=>x===st.pliegue);
+  $('deseo').addEventListener('input',e=>{st.deseo=e.target.value;dibujar()});
+  Object.entries(FIG).forEach(([t,d])=>{const b=document.createElement('button');b.setAttribute('aria-label','Agregar '+d.nombre.toLowerCase());b.title=d.nombre;
+    const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','-12 -12 24 24');const p=document.createElementNS(NS,'path');p.setAttribute('d',pathDe({t,s:20}));p.setAttribute('fill','#FFCC00');p.setAttribute('stroke','#153244');p.setAttribute('stroke-width','1.2');s.appendChild(p);b.appendChild(s);
+    b.onclick=()=>{const {W,H}=dims();const n=st.figs.length;st.figs.push({t,x:W*(.25+.12*(n%5)),y:H*(.3+.1*(n%4)),s:Math.round(Math.min(W,H)*.25),r:0,c:FIGCOL[n%FIGCOL.length]});st.sel=st.figs.length-1;dibujar()};$('figs').appendChild(b)});
+  colores($('cFig'),FIGCOL,c=>{const f=st.figs[st.sel];if(f)f.c=c},c=>!!st.figs[st.sel]&&st.figs[st.sel].c===c,'Figura');
+  $('fTam').addEventListener('input',e=>{const f=st.figs[st.sel];if(f){f.s=+e.target.value;dibujar()}});
+  $('bGirar').onclick=()=>{const f=st.figs[st.sel];if(f){f.r=(f.r+15)%360;dibujar()}};
+  $('bDup').onclick=()=>{const f=st.figs[st.sel];if(f){st.figs.push(Object.assign({},f,{x:f.x+5,y:f.y+5}));st.sel=st.figs.length-1;dibujar()}};
+  $('bBorrar').onclick=()=>{if(st.sel>=0){st.figs.splice(st.sel,1);st.sel=-1;dibujar()}};
+  function acomodar(){const {W,H}=dims();st.figs.forEach(f=>{f.x=Math.min(W,Math.max(0,f.x));f.y=Math.min(H,Math.max(0,f.y))});const sq=st.f.a===st.f.b;[...$('orient').children].forEach(b=>b.disabled=sq)}
+
+  // ----- arrastrar -----
+  let drag=null;
+  const aMM=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())};
+  sv.addEventListener('pointerdown',e=>{const i=e.target.getAttribute&&e.target.getAttribute('data-i');if(i==null){st.sel=-1;dibujar();return}
+    st.sel=+i;const m=aMM(e),f=st.figs[st.sel];drag={dx:f.x-m.x,dy:f.y-m.y};sv.setPointerCapture(e.pointerId);dibujar()});
+  sv.addEventListener('pointermove',e=>{if(!drag)return;const m=aMM(e),f=st.figs[st.sel],{W,H}=dims();f.x=Math.min(W,Math.max(0,m.x+drag.dx));f.y=Math.min(H,Math.max(0,m.y+drag.dy));dibujar()});
+  sv.addEventListener('pointerup',()=>drag=null);sv.addEventListener('pointercancel',()=>drag=null);
+  sv.addEventListener('keydown',e=>{const f=st.figs[st.sel];if(!f)return;const d={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];
+    if(d){e.preventDefault();f.x+=d[0];f.y+=d[1];dibujar()}if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('bBorrar').click()}});
+
+  // ----- pestañas -----
+  const TABS=['Formato','Texto','Figuras','Guardar'];
+  TABS.forEach(n=>{$('t'+n).onclick=()=>{TABS.forEach(m=>{$('t'+m).setAttribute('aria-selected',m===n);$('s'+m).hidden=m!==n});}});
+  $('tFormato').parentElement.addEventListener('keydown',e=>{const i=TABS.findIndex(n=>$('t'+n).getAttribute('aria-selected')==='true');const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=TABS[(i+d+4)%4];$('t'+n).click();$('t'+n).focus()}});
+
+  // ----- salida: imprimir y descargar -----
+  function svgFinal(){const {W,H}=dims();const s=document.createElementNS(NS,'svg');s.setAttribute('xmlns',NS);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('width',W+'mm');s.setAttribute('height',H+'mm');
+    const sel=st.sel;st.sel=-1;const prev=sv.innerHTML;dibujar();s.innerHTML=sv.innerHTML;st.sel=sel;dibujar();return s}
+  $('bImp').onclick=()=>{const box=$('imprimir');box.innerHTML='';box.appendChild(svgFinal());try{window.print();$('estado').textContent='Se abrió la ventana para imprimir. Elijan «Tamaño real» o escala 100 %.'}catch(e){$('estado').textContent='Este navegador no permite imprimir desde aquí. Descarguen la imagen.'}};
+  $('bPng').onclick=async()=>{try{await (document.fonts&&document.fonts.ready);const {W,H}=dims();const K=12;const c=document.createElement('canvas');c.width=Math.round(W*K);c.height=Math.round(H*K);const x=c.getContext('2d');x.scale(K,K);
+      x.fillStyle=st.fondo;x.fillRect(0,0,W,H);x.save();x.beginPath();x.rect(0,0,W,H);x.clip();
+      st.figs.forEach(f=>{x.save();x.translate(f.x,f.y);x.rotate(f.r*Math.PI/180);x.fillStyle=f.c;x.fill(new Path2D(pathDe(f)));x.restore()});
+      const {fs,out}=lineas(W,H);let y=yTexto(H,out.length,fs);x.fillStyle=st.tinta;x.textAlign='center';x.font=`700 ${fs}px Archivo, Arial, sans-serif`;out.forEach(l=>{x.fillText(l,W/2,y);y+=fs*1.25});
+      if(st.pliegue){x.setLineDash([2,1.5]);x.strokeStyle='#153244';x.lineWidth=.4;plegado(W,H,(n,a)=>{x.beginPath();x.moveTo(a.x1,a.y1);x.lineTo(a.x2,a.y2);x.stroke()});x.setLineDash([])}
+      x.restore();x.strokeStyle='#153244';x.lineWidth=.3;x.strokeRect(.15,.15,W-.3,H-.3);
+      c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tarjeta-'+fmt(W/10)+'x'+fmt(H/10)+'cm.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+        $('estado').textContent='Imagen descargada. Para imprimirla en tamaño real, usen el botón «Imprimir en tamaño real».'},'image/png');
+    }catch(e){$('estado').textContent='No se pudo descargar la imagen en este navegador.'}};
+
+  window.addEventListener('resize',dibujar);
+  if(document.fonts)document.fonts.ready.then(dibujar);
+  acomodar();dibujar();
+})();
+</script>
+</body>
+</html>
