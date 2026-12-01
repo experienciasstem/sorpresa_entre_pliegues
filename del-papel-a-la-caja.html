@@ -129,7 +129,11 @@
         out += '<polygon points="'+pts(p)+'" fill="'+(on.indexOf(k)>=0?COL[k]:'#ffffff')+'" stroke="#9fb3bd" stroke-width="1" />';
       });
     });
-    // marcas: diagonales y líneas del diamante
+    // todas las marcas que deja el plegado (como en el simulador y en el papel real), en trazo suave
+    out += '<defs><clipPath id="hojaClip"><rect x="0" y="0" width="300" height="300"/></clipPath></defs><g clip-path="url(#hojaClip)" stroke="#5f8f96" stroke-width="1" stroke-dasharray="4 4" stroke-opacity=".55" fill="none">';
+    for (var k = -300; k <= 300; k += 75){ out += '<line x1="'+k+'" y1="0" x2="'+(k+300)+'" y2="300"/>'; out += '<line x1="'+(k+300)+'" y1="0" x2="'+k+'" y2="300"/>'; }
+    out += '</g>';
+    // marcas principales: diagonales y líneas del diamante
     out += '<g stroke="#153244" stroke-width="1.3" stroke-dasharray="5 4" fill="none">';
     [[-e,e],[-b,b]].forEach(function(r){});
     [-e,-b,b,e].forEach(function(t){ var a=rot(t,-e), c=rot(t,e); out+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+c[0]+'" y2="'+c[1]+'"/>'; a=rot(-e,t); c=rot(e,t); out+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+c[0]+'" y2="'+c[1]+'"/>'; });
