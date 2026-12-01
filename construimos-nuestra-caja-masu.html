@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construimos nuestra Caja Masu · Infografía interactiva · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--amarillo:#FFCC00;--azul:#153244;--agua:#8DE2D6;--agua2:#79C7C3;--gris:#e9edf1;--lila:#cfc8f3}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent}
+  body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
+  .app{max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 14px;min-height:54px}
+  .barra h1{margin:0;font-size:21px;font-weight:800}
+  .modos{display:flex;gap:6px;background:rgba(255,255,255,.12);padding:4px;border-radius:999px}
+  .modos button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:transparent;color:#fff;cursor:pointer}
+  .modos button[aria-selected="true"]{background:var(--amarillo);color:var(--azul)}
+  .cuerpo{flex:1;display:grid;grid-template-columns:1fr 340px;min-height:0}
+  .escena{position:relative;background:#f7fafb;border-right:2px solid var(--gris);display:flex;align-items:center;justify-content:center;min-width:0}
+  .escena svg{width:100%;height:100%;max-height:400px}
+  .panel{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .num{font-size:15px;font-weight:800;color:#596cca;text-transform:uppercase;letter-spacing:.04em}
+  .panel h2{margin:0;font-size:22px;font-weight:800;line-height:1.2}
+  .panel p{margin:0;font-size:17px;line-height:1.45}
+  .tip{font-size:15px;line-height:1.4;background:#fff6cc;border-left:4px solid var(--amarillo);border-radius:6px;padding:7px 9px}
+  .tip:empty{display:none}
+  .puntos{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
+  .puntos button{width:25px;height:25px;border-radius:50%;border:2px solid var(--azul);background:#fff;font:inherit;font-size:12px;font-weight:800;color:var(--azul);cursor:pointer;padding:0}
+  .puntos button[aria-current="step"]{background:var(--azul);color:#fff}
+  .nav{display:flex;justify-content:space-between;gap:6px}
+  .btn{font:inherit;font-size:15px;font-weight:700;white-space:nowrap;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:10px;padding:8px 9px;cursor:pointer}
+  .btn.prim{background:var(--azul);color:#fff}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  button:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+  @media (max-width:760px){
+    .cuerpo{grid-template-columns:1fr;grid-template-rows:200px 1fr}
+    .escena{border-right:0;border-bottom:2px solid var(--gris)}
+    .panel{padding:8px 10px;gap:6px}
+    .panel h2{font-size:18px}.panel p{font-size:15px}.tip{font-size:13px;padding:4px 7px}
+    .barra h1{font-size:16px}.modos button{font-size:13px;padding:5px 9px}
+    .puntos button{width:22px;height:22px;font-size:11px}
+    .btn{font-size:14px;padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barra">
+    <h1>Construimos nuestra Caja Masu</h1>
+    <div class="modos" role="tablist" aria-label="Secciones de la infografía">
+      <button role="tab" id="tBase" aria-selected="true" aria-controls="panel">La caja</button>
+      <button role="tab" id="tTapa" aria-selected="false" aria-controls="panel">Construimos la tapa</button>
+    </div>
+  </div>
+  <div class="cuerpo">
+    <div class="escena"><svg id="sv" viewBox="0 0 300 300" role="img" aria-label=""></svg></div>
+    <div class="panel" id="panel" role="tabpanel" aria-labelledby="tBase">
+      <div class="num" id="num"></div>
+      <h2 id="tit"></h2>
+      <p id="txt"></p>
+      <div class="tip" id="tip"></div>
+      <div class="puntos" id="puntos" aria-label="Ir a un paso"></div>
+      <div class="nav">
+        <button class="btn" id="bAnt">← Anterior</button>
+        <button class="btn" id="bRep" aria-label="Repetir la animación">↻ Repetir</button>
+        <button class="btn prim" id="bSig">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),sv=$('sv');
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e};
+  const L=(a,b,e)=>a+(b-a)*e, LP=(p,q,e)=>[L(p[0],q[0],e),L(p[1],q[1],e)];
+  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  const ida=p=>p<.5?ease(p/.5):ease((1-p)/.5); // pliega y despliega
+  const PAL={base:{A:'#FFCC00',B:'#fff3bf'},tapa:{A:'#b9aef0',B:'#ece8ff'}};
+  let C=PAL.base;
+  const poly=(pts,fill,extra)=>el('polygon',Object.assign({points:pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '),fill,stroke:'#153244','stroke-width':1.6,'stroke-linejoin':'round'},extra||{}));
+  const line=(a,b,dash)=>el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#153244','stroke-width':1.1,'stroke-dasharray':dash||'5 4',opacity:.8});
+  const flecha=(a,b)=>{el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#596cca','stroke-width':3,'marker-end':'url(#fl)'})};
+  function defs(){const d=el('defs',{});const m=el('marker',{id:'fl',viewBox:'0 0 10 10',refX:6,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},d);el('path',{d:'M0,0 L10,5 L0,10 z',fill:'#596cca'},m)}
+
+  // ---------- pasos planos ----------
+  const TL=[30,30],TR=[270,30],BR=[270,270],BL=[30,270],CC=[150,150];
+  function paso1(t){ // diagonales
+    if(t<.5){const e=ida(t/.5);poly([TL,BL,BR],C.A);poly([LP(TR,BL,e),TL,BR],e<.5?C.A:C.B);}
+    else{const e=ida((t-.5)/.5);line(TR,BL);poly([TL,TR,BL],C.A);poly([LP(BR,TL,e),TR,BL],e<.5?C.A:C.B);}
+    if(t>=1){sv.innerHTML='';defs();poly([TL,TR,BR,BL],C.A);line(TL,BR);line(TR,BL);}
+  }
+  const M=[[150,30],[270,150],[150,270],[30,150]];
+  function paso2(t){
+    const e=ease(Math.min(1,t*1.15));poly(M,C.A);if(e<1){line(TL,BR);line(TR,BL);}else{line(M[0],M[2],'0');line(M[1],M[3],'0');}
+    [[TL,M[3],M[0]],[TR,M[0],M[1]],[BR,M[1],M[2]],[BL,M[2],M[3]]].forEach(([c,a,b])=>poly([LP(c,CC,e),a,b],e<.5?C.A:C.B));
+    if(e<.2)[[TL,[95,95]],[TR,[205,95]],[BR,[205,205]],[BL,[95,205]]].forEach(([a,b])=>flecha(a,b));
+  }
+  // cuadrado ya plegado, alineado: lado 130
+  const a=85,b=215,q1=117.5,q2=182.5;
+  function cuadradoPleg(cre){poly([[a,a],[b,a],[b,b],[a,b]],C.B);line([a,a],CC,'0');line([b,a],CC,'0');line([b,b],CC,'0');line([a,b],CC,'0');
+    (cre||[]).forEach(([p,r])=>line(p,r));}
+  function paso3(t){const e=ida(Math.min(1,t*1.1));cuadradoPleg();
+    const yT=L(a,150,e),yB=L(b,150,e);
+    poly([[a,q1],[b,q1],[b,yT],[a,yT]],e<.5?C.B:C.A);poly([[a,q2],[b,q2],[b,yB],[a,yB]],e<.5?C.B:C.A);
+    if(t>=1){line([a,q1],[b,q1]);line([a,q2],[b,q2]);}}
+  function paso4(t){const e=ida(Math.min(1,t*1.1));cuadradoPleg([[[a,q1],[b,q1]],[[a,q2],[b,q2]]]);
+    const xL=L(a,150,e),xR=L(b,150,e);
+    poly([[q1,a],[q1,b],[xL,b],[xL,a]],e<.5?C.B:C.A);poly([[q2,a],[q2,b],[xR,b],[xR,a]],e<.5?C.B:C.A);
+    if(t>=1){line([q1,a],[q1,b]);line([q2,a],[q2,b]);}}
+  function paso5(t){const e=ease(Math.min(1,t*1.1));
+    poly([[a,a],[b,a],[b,b],[a,b]],C.A);
+    poly([[a,a],[a,b],CC],C.B);poly([[b,a],[b,b],CC],C.B);
+    [[q1,a],[q1,b]].length;line([q1,a],[q1,b]);line([q2,a],[q2,b]);line([a,q1],[b,q1]);line([a,q2],[b,q2]);
+    poly([[a,a],[b,a],LP(CC,[150,20],e)],e<.5?C.B:C.A);poly([[a,b],[b,b],LP(CC,[150,280],e)],e<.5?C.B:C.A);
+    if(e>.95){line([a,a],[q1,q1]);line([b,a],[q2,q1]);line([a,b],[q1,q2]);line([b,b],[q2,q2]);}
+  }
+  // ---------- pasos en 3D ----------
+  let K=70,CY=205;const CX=150,C30=Math.cos(Math.PI/6),S=1,H=.5;
+  const pr=(x,y,z)=>[CX+(x-y)*C30*K,CY+(x+y)*.5*K-z*K-20];
+  const P3=(pts,fill,op)=>poly(pts.map(p=>pr(p[0]-S/2,p[1]-S/2,p[2])),fill,op!=null?{'fill-opacity':op}:null);
+  const solapa=[[0,0],[S,0],[S,H],[S/2,S],[0,H]]; // en (x, v): v medido desde el borde superior de la pared
+  // extremo de atrás (y=0, hacia y<0) y de adelante (y=S, hacia y>S)
+  function extremo(lado,fase,e){ // fase: 'plano' | 'subiendo'(e=ángulo) | 'plegando'(e) | 'listo'
+    const sg=lado==='atras'?-1:1, y0=lado==='atras'?0:S;
+    const pared=[[0,0],[S,0],[S,H],[0,H]]; // (x,u) u desde el borde de la base
+    let fP,fS;
+    if(fase==='plano'){fP=([x,u])=>[x,y0+sg*u,0];fS=([x,v])=>[x,y0+sg*(H+v),0];}
+    else if(fase==='subiendo'){const f=e*Math.PI/2;fP=([x,u])=>[x,y0+sg*u*Math.cos(f),u*Math.sin(f)];fS=([x,v])=>[x,y0+sg*(H+v)*Math.cos(f),(H+v)*Math.sin(f)];}
+    else{const ee=fase==='listo'?1:e;fP=([x,u])=>[x,y0,u];fS=([x,v])=>{const up=[x,y0,H+v];const fin=v<=H?[x,y0-sg*.004,H-v]:[x,y0-sg*(v-H),0];return [L(up[0],fin[0],ee),L(up[1],fin[1],ee),L(up[2],fin[2],ee)]};}
+    return {pared:pared.map(fP),solapa:solapa.map(fS),dentro:fase==='plegando'||fase==='listo'};
+  }
+  function lateral(x0,ang){const sg=x0===0?-1:1;return [[0,0],[S,0],[S,H],[0,H]].map(([y,u])=>[x0+sg*u*Math.cos(ang),y,u*Math.sin(ang)])}
+  function escena3D(ang,atras,adelante,op){
+    // atras / adelante: {fase,e}
+    const A=extremo('atras',atras.fase,atras.e), D=extremo('adelante',adelante.fase,adelante.e);
+    if(!A.dentro){P3(A.solapa,C.B);} P3(A.pared,C.A);
+    P3(lateral(0,ang),C.A);
+    P3([[0,0,0],[S,0,0],[S,S,0],[0,S,0]],C.A);
+    if(A.dentro)P3(A.solapa,C.B); if(D.dentro)P3(D.solapa,C.B);
+    P3(lateral(S,ang),C.A,op);
+    P3(D.pared,C.A,D.dentro?op:null); if(!D.dentro)P3(D.solapa,C.B);
+  }
+  function paso6(t){K=70;CY=205;const e=ease(Math.min(1,t*1.1));escena3D(e*Math.PI/2,{fase:'plano'},{fase:'plano'},.85)}
+  function paso7(t){K=70;CY=205;const T=Math.min(1,t*1.1);const at=T<.5?{fase:'subiendo',e:ease(T/.5)}:{fase:'plegando',e:ease((T-.5)/.5)};escena3D(Math.PI/2,at,{fase:'plano'},.85)}
+  function paso8(t){K=70;CY=205;const T=Math.min(1,t*1.1);const ad=T<.5?{fase:'subiendo',e:ease(T/.5)}:{fase:'plegando',e:ease((T-.5)/.5)};escena3D(Math.PI/2,{fase:'listo'},ad,.6)}
+  // ---------- pasos propios de la tapa ----------
+  function pasoHoja(t){const e=ease(Math.min(1,t*1.2));
+    const s1=170,s2=L(170,196,e);
+    poly([[150-s2/2,150-s2/2],[150+s2/2,150-s2/2],[150+s2/2,150+s2/2],[150-s2/2,150+s2/2]],PAL.tapa.A,{'fill-opacity':.9});
+    poly([[150-s1/2,150-s1/2],[150+s1/2,150-s1/2],[150+s1/2,150+s1/2],[150-s1/2,150+s1/2]],PAL.base.A,{'fill-opacity':.85});
+    const t1=el('text',{x:150,y:155,'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#153244'});t1.textContent='Hoja de la caja';
+    const t2=el('text',{x:150,y:150-s2/2-8,'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#153244'});t2.textContent='Hoja de la tapa';
+  }
+  function pasoTapa(t){K=95;CY=190;const e=ease(Math.min(1,t*1.1));
+    C=PAL.base;escena3D(Math.PI/2,{fase:'listo'},{fase:'listo'},.6);
+    C=PAL.tapa;const s=1.08,o=(s-S)/2,z0=L(H+.75,H*0+.02,e);
+    const q=(pts,f,op)=>poly(pts.map(p=>pr(p[0]-S/2,p[1]-S/2,p[2])),f,op!=null?{'fill-opacity':op}:null);
+    const x0=-o,x1=S+o,y0=-o,y1=S+o,zt=z0+H;
+    q([[x0,y0,zt],[x1,y0,zt],[x1,y1,zt],[x0,y1,zt]],C.A);
+    q([[x1,y0,z0],[x1,y1,z0],[x1,y1,zt],[x1,y0,zt]],C.A,.92);
+    q([[x0,y1,z0],[x1,y1,z0],[x1,y1,zt],[x0,y1,zt]],C.A,.92);
+    if(e<.3)flecha(pr(.5-S/2,.5-S/2,zt+.25),pr(.5-S/2,.5-S/2,zt+.02));
+  }
+
+  const BASE=[
+    {f:paso1,t:'Marquen las diagonales',p:'Plieguen la hoja por la mitad uniendo dos esquinas opuestas y desplieguen. Repitan con las otras dos esquinas. Quedan marcadas dos diagonales que se cruzan en el centro.',tip:'Repasen cada pliegue con la uña para que quede bien marcado.'},
+    {f:paso2,t:'Lleven las esquinas al centro',p:'Doblen las cuatro esquinas hasta el punto donde se cruzan las diagonales. Se forma un cuadrado más chico.',tip:'Las puntas tienen que tocarse en el centro, sin encimarse.'},
+    {f:paso3,t:'Doblen dos lados hasta el centro',p:'Lleven el borde de arriba y el de abajo hasta la línea del medio. Marquen bien los pliegues y desplieguen.',tip:'Si el borde se pasa del centro, la caja va a quedar torcida.'},
+    {f:paso4,t:'Repitan con los otros dos lados',p:'Hagan lo mismo con el borde izquierdo y el derecho. Marquen y desplieguen. El cuadrado queda dividido por los pliegues.',tip:''},
+    {f:paso5,t:'Abran dos puntas opuestas',p:'Desplieguen las puntas de arriba y de abajo. Las otras dos puntas siguen dobladas hacia el centro.',tip:''},
+    {f:paso6,t:'Levanten dos paredes',p:'Levanten los dos lados que tienen las puntas dobladas. Esas son las primeras dos paredes de la caja.',tip:'Usen los pliegues que ya marcaron: no hace falta hacer pliegues nuevos.'},
+    {f:paso7,t:'Formen la tercera pared',p:'Levanten uno de los extremos empujando los rincones hacia adentro por los pliegues marcados. Después, doblen la punta por encima de la pared hasta el fondo de la caja.',tip:'Sostengan los rincones con los dedos mientras doblan la punta.'},
+    {f:paso8,t:'Cierren la cuarta pared',p:'Repitan lo mismo con el otro extremo. Presionen el fondo para que la base quede plana.',tip:''}
+  ];
+  const TAPA=[{f:pasoHoja,t:'Elijan la hoja para la tapa',p:'La tapa se pliega con una hoja cuadrada un poco más grande que la de la caja. Usen la medida que indique su docente.',tip:''}]
+    .concat(BASE.map((s,i)=>Object.assign({},s,{tip:i===0?'Para la tapa, sigan los mismos pasos que para la caja.':s.tip})))
+    .concat([{f:pasoTapa,t:'Coloquen la tapa',p:'Apoyen la tapa sobre la caja y bájenla con cuidado hasta que cierre.',tip:''}]);
+  TAPA[TAPA.length-2]=Object.assign({},TAPA[TAPA.length-2],{p:'Repitan lo mismo con el otro extremo. Presionen el fondo para que la parte de arriba de la tapa quede plana.'});
+
+  let sec='base',i=0,raf=null,t0=0;const DUR=2600;
+  const pasos=()=>sec==='base'?BASE:TAPA;
+  function dibujar(t){sv.innerHTML='';defs();C=sec==='base'?PAL.base:PAL.tapa;pasos()[i].f(t);}
+  function animar(){cancelAnimationFrame(raf);if(matchMedia('(prefers-reduced-motion: reduce)').matches){dibujar(1);return}
+    t0=performance.now();const go=n=>{const t=Math.min(1,(n-t0)/DUR);dibujar(t);if(t<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+  function mostrar(){const P=pasos(),s=P[i];
+    $('num').textContent='Paso '+(i+1)+' de '+P.length;$('tit').textContent=s.t;$('txt').textContent=s.p;$('tip').textContent=s.tip?'Consejo: '+s.tip:'';
+    sv.setAttribute('aria-label','Paso '+(i+1)+': '+s.t);
+    const pu=$('puntos');pu.innerHTML='';P.forEach((_,k)=>{const b=document.createElement('button');b.textContent=k+1;b.setAttribute('aria-label','Paso '+(k+1));if(k===i)b.setAttribute('aria-current','step');b.onclick=()=>{i=k;mostrar()};pu.appendChild(b)});
+    $('bAnt').disabled=i===0;$('bSig').disabled=i===P.length-1;animar()}
+  $('bAnt').onclick=()=>{if(i>0){i--;mostrar()}};$('bSig').onclick=()=>{if(i<pasos().length-1){i++;mostrar()}};$('bRep').onclick=animar;
+  function setSec(s){sec=s;i=0;$('tBase').setAttribute('aria-selected',s==='base');$('tTapa').setAttribute('aria-selected',s==='tapa');$('panel').setAttribute('aria-labelledby',s==='base'?'tBase':'tTapa');mostrar()}
+  $('tBase').onclick=()=>setSec('base');$('tTapa').onclick=()=>setSec('tapa');
+  document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')$('bSig').click();if(e.key==='ArrowLeft')$('bAnt').click()});
+  window.__ir=(s,k)=>{sec=s;i=k;C=s==='base'?PAL.base:PAL.tapa;$('tBase').setAttribute('aria-selected',s==='base');$('tTapa').setAttribute('aria-selected',s==='tapa');mostrar()};
+  setSec(location.hash==='#tapa'?'tapa':'base');
+})();
+</script>
+</body>
+</html>
