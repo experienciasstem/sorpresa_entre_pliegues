@@ -108,6 +108,7 @@
         <button class="btn prim" id="desplegar" disabled>Desplegar</button>
         <button class="btn" id="reiniciar">Hoja nueva</button>
         <button class="btn amar" id="pista">💡 Pista</button>
+        <button class="btn prim oculto" id="comprobar">✔ Comprobar su idea</button>
       </div>
       <div class="msj" id="msj" aria-live="polite"></div>
     </div>
@@ -334,7 +335,7 @@ var Pliegue = (function () {
     { meta:'Obtengan un cuadrado que ocupe la mitad de la hoja.', pista:'Lleven las cuatro esquinas al centro, una por una.', ok:function(l,e){ return !e.plana && l.tipo==='cuadrado' && Math.abs(l.area-.5)<0.006; } },
     { meta:'Marquen un cuadrado en el centro de la hoja y desplieguen para verlo.', pista:'Lleven los cuatro bordes al centro, uno por uno. Después toquen “Desplegar”.', ok:function(l,e){ return e.plana && E.hayBase(e.marcas); } }
   ];
-  var reto = 0, logrado = [false,false,false,false,false];
+  var reto = 0, logrado = [false,false,false,false,false], verBase = false;
   function mostrarReto(){
     document.getElementById('retoNum').textContent = 'Reto ' + (reto+1) + ' de ' + RETOS.length;
     document.getElementById('retoMeta').textContent = RETOS[reto].meta;
@@ -342,14 +343,15 @@ var Pliegue = (function () {
     document.getElementById('retoSig').disabled = reto===RETOS.length-1;
     document.getElementById('retoBox').classList.toggle('logrado', logrado[reto]);
   }
-  function irReto(i){ reto=i; historial=[]; estado=E.nuevaHoja(); mostrarReto(); dibujar(); aviso('Hoja nueva. Elijan un pliegue: la parte amarilla del botón es la que se dobla.'); }
+  function irReto(i){ reto=i; verBase=false; document.getElementById('comprobar').classList.add('oculto'); document.getElementById('pista').classList.remove('oculto'); historial=[]; estado=E.nuevaHoja(); mostrarReto(); dibujar(); aviso('Hoja nueva. Elijan un pliegue: la parte amarilla del botón es la que se dobla.'); }
   document.getElementById('retoAnt').onclick=function(){ if(reto>0) irReto(reto-1); };
   document.getElementById('retoSig').onclick=function(){ if(reto<RETOS.length-1) irReto(reto+1); };
+  document.getElementById('comprobar').onclick=function(){ verBase=true; dibujar(); revisar(); };
   document.getElementById('pista').onclick=function(){ aviso('💡 ' + RETOS[reto].pista, 'aviso'); };
   function dibujar(){
     var s = '<rect x="'+off+'" y="'+off+'" width="'+escala+'" height="'+escala+'" fill="none" stroke="#b8c7cf" stroke-width="1.5" stroke-dasharray="4 4"/>';
     s += E.svgCapas(estado, escala, off);
-    var conBase = estado.plana && reto === RETOS.length-1 && E.hayBase(estado.marcas);
+    var conBase = verBase && estado.plana && reto === RETOS.length-1 && E.hayBase(estado.marcas);
     document.getElementById('leyenda').classList.toggle('oculto', conBase); document.getElementById('leyendaBase').classList.toggle('oculto', !conBase);
     if (conBase){
       var q=escala/4, X0=off+q, X1=off+3*q;
@@ -370,10 +372,11 @@ var Pliegue = (function () {
     var l = leer(estado), r = RETOS[reto];
     if (r.ok(l, estado)){
       logrado[reto] = true; mostrarReto();
-      if (reto === RETOS.length-1) aviso('✔ ¡Lo lograron! Las marcas encierran un cuadrado en el centro: podría ser <b>la base</b> de una caja (en amarillo). Los rectángulos de los costados (en verde) podrían ser <b>las paredes</b>. ¿Y las esquinas?', 'ok');
+      if (reto === RETOS.length-1) if (verBase) aviso('En amarillo, el cuadrado que podría ser <b>la base</b>. En verde, los rectángulos que podrían ser <b>las paredes</b>. ¿Coincide con lo que pensaron? ¿Y las esquinas?', 'ok'); else { aviso('✔ ¡Lo lograron! Las marcas encierran un cuadrado en el centro. Si fuera una caja, ¿qué parte sería la base? ¿Y las paredes? Conversen y toquen “Comprobar su idea”.', 'ok'); document.getElementById('comprobar').classList.remove('oculto'); document.getElementById('pista').classList.add('oculto'); }
       else aviso('✔ ¡Lo lograron! Quedó <b>' + l.nombre + '</b>' + (l.parte ? ' que ocupa <b>' + l.parte + '</b>' : '') + '. Toquen › para el reto siguiente.', 'ok');
       return;
     }
+    verBase=false; document.getElementById('comprobar').classList.add('oculto'); document.getElementById('pista').classList.remove('oculto');
     if (estado.plana) aviso(estado.marcas.length ? 'Desplegaron la hoja. Observen las marcas: ¿qué figuras quedaron dibujadas?' : 'Hoja sin pliegues. Elijan uno para empezar.');
     else aviso('Ahora el papel es <b>' + l.nombre + '</b>' + (l.parte ? ' y ocupa <b>' + l.parte + '</b>' : '') + '. ¿Se parece a lo que buscan?');
   }
