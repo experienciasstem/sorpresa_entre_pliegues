@@ -421,14 +421,16 @@ var Pliegue = (function () {
   function aviso(t, tipo){ msj.textContent = t; msj.className = 'msj' + (tipo ? ' ' + tipo : ''); }
   /* Avisos del recorrido del video: grilla marcada (3:54) y último paso que se puede hacer en plano (4:45). */
   var grillaAvisada = 0, finalAvisado = false;
-  function esPasoFinal(e){
+  function esPasoFinal(e){ return medidas(e, 0.354, 1.414); }
+  function sonPuntasAbiertas(e){ return medidas(e, 0.707, 1.414); }
+  function medidas(e, ancho, largo){
     if (e.plana) return false;
     var pts = []; e.capas.forEach(function(c){ pts = pts.concat(c.poly); });
     for (var k = 0; k < 4; k++){
       var a = k * Math.PI / 4, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]];
       var pu = pts.map(function(q){ return q[0] * u[0] + q[1] * u[1]; }), pv = pts.map(function(q){ return q[0] * v[0] + q[1] * v[1]; });
       var ru = Math.max.apply(null, pu) - Math.min.apply(null, pu), rv = Math.max.apply(null, pv) - Math.min.apply(null, pv);
-      if ((Math.abs(ru - 0.354) < 0.01 && Math.abs(rv - 1.414) < 0.01) || (Math.abs(rv - 0.354) < 0.01 && Math.abs(ru - 1.414) < 0.01)) return true;
+      if ((Math.abs(ru - ancho) < 0.01 && Math.abs(rv - largo) < 0.01) || (Math.abs(rv - ancho) < 0.01 && Math.abs(ru - largo) < 0.01)) return true;
     }
     return false;
   }
@@ -441,6 +443,7 @@ var Pliegue = (function () {
     document.getElementById('desplegar').classList.remove('latido');
     if (finalAvisado && estado.plana){ finalAvisado = false; aviso('Estas son todas las marcas de la Caja Masu. Lo que sigue (aplastar las puntas y levantar las paredes) no se puede hacer en la pantalla: continúen con su hoja de papel, desde el minuto 4:45 del video.', 'ok'); return true; }
     finalAvisado = false;
+    if (sonPuntasAbiertas(estado)){ aviso('¡Muy bien! Abrieron dos puntas opuestas, como en el minuto 4:03 del video. Falta un paso: lleven al centro los dos bordes largos, como en el minuto 4:15.', 'ok'); return true; }
     if (grilla && grillaAvisada < 2){ grillaAvisada++; aviso('¡Muy bien! Ya quedó marcada la grilla, como en el minuto 3:54 del video. Sigan: abran dos puntas opuestas y lleven los bordes al centro.', 'ok'); return true; }
     if (!grilla) grillaAvisada = 0;
     return false;
