@@ -199,7 +199,7 @@ var Pliegue = (function () {
   function onLine(poly, p, n) { return poly.filter(function (q) { return Math.abs(side(p, n, q)) < 1e-6; }); }
 
   function nuevaHoja() {
-    return { capas: [{ poly: [[0, 0], [1, 0], [1, 1], [0, 1]], M: ident(), h: [] }], marcas: [], plana: true, lineas: [] };
+    return { capas: [{ poly: [[0, 0], [1, 0], [1, 1], [0, 1]], M: ident(), h: [], z: 0, zs: [] }], marcas: [], plana: true, lineas: [] };
   }
   function clonar(e) { return JSON.parse(JSON.stringify(e)); }
 
@@ -232,12 +232,13 @@ var Pliegue = (function () {
     var f = PRESETS[id]; if (!f) return null;
     var L = lineaPara(e, id), p = L.p, n = L.n, R = reflection(p, n);
     var quietas = [], movidas = [], marcas = e.marcas.slice(), seMovio = false, k = (e.lineas || []).length;
+    var zmax = 0; e.capas.forEach(function (c) { zmax = Math.max(zmax, c.z || 0); });
     e.capas.forEach(function (c) {
       var mov = clip(c.poly, p, n, true), qui = clip(c.poly, p, n, false);
       var aMov = mov.length > 2 ? area(mov) : 0, aQui = qui.length > 2 ? area(qui) : 0;
       if (aMov > 1e-6) {
         seMovio = true;
-        movidas.push({ poly: mov.map(function (q) { return apply(R, q); }), M: mul(R, c.M), h: (c.h || []).concat([k]) });
+        movidas.push({ poly: mov.map(function (q) { return apply(R, q); }), M: mul(R, c.M), h: (c.h || []).concat([k]), z: c.z || 0, zs: (c.zs || []).concat([c.z || 0]) });
         // marca del pliegue sobre esta capa (en coordenadas de la hoja original)
         var pts = onLine(mov, p, n);
         if (pts.length >= 2) {
@@ -247,17 +248,19 @@ var Pliegue = (function () {
           if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) marcas.push([a, b]);
         }
       }
-      if (aQui > 1e-6) quietas.push({ poly: qui, M: c.M, h: (c.h || []).slice() });
+      if (aQui > 1e-6) quietas.push({ poly: qui, M: c.M, h: (c.h || []).slice(), z: c.z || 0, zs: (c.zs || []).slice() });
     });
     if (!seMovio) return null;
     // al plegar, las capas que se mueven quedan arriba y en orden invertido
-    return { capas: quietas.concat(movidas.reverse()), marcas: marcas, plana: false, lineas: (e.lineas || []).concat([{ p: p, n: n }]) };
+    // las capas que se mueven quedan arriba, en orden invertido; cada una guarda su altura anterior para poder volver
+    movidas.reverse().forEach(function (c, i) { c.z = zmax + 1 + i; });
+    return { capas: quietas.concat(movidas), marcas: marcas, plana: false, lineas: (e.lineas || []).concat([{ p: p, n: n }]) };
   }
 
   /* Gira la hoja plegada un octavo de vuelta (45°) en sentido horario, alrededor del centro de la hoja. */
   function girar(e) {
     var k = Math.SQRT1_2, R = [k, k, -k, k, 0.5 - 0.5 * k + 0.5 * k, 0.5 - 0.5 * k - 0.5 * k];
-    return { capas: e.capas.map(function (c) { return { poly: c.poly.map(function (q) { return apply(R, q); }), M: mul(R, c.M), h: (c.h || []).slice() }; }), marcas: e.marcas.slice(), plana: e.plana,
+    return { capas: e.capas.map(function (c) { return { poly: c.poly.map(function (q) { return apply(R, q); }), M: mul(R, c.M), h: (c.h || []).slice(), z: c.z || 0, zs: (c.zs || []).slice() }; }), marcas: e.marcas.slice(), plana: e.plana,
       lineas: (e.lineas || []).map(function (L) { return { p: apply(R, L.p), n: [R[0] * L.n[0] + R[2] * L.n[1], R[1] * L.n[0] + R[3] * L.n[1]] }; }) };
   }
   function desplegar(e) { return { capas: nuevaHoja().capas, marcas: e.marcas.slice(), plana: true, lineas: [] }; }
@@ -273,9 +276,11 @@ var Pliegue = (function () {
     if (tapada) return { error: 'tapada' };
     var L = e.lineas[k], R = reflection(L.p, L.n);
     var capas = e.capas.map(function (c) {
-      if (c.h && c.h.length && c.h[c.h.length - 1] === k) return { poly: c.poly.map(function (q) { return apply(R, q); }), M: mul(R, c.M), h: c.h.slice(0, -1) };
-      return { poly: c.poly, M: c.M, h: (c.h || []).slice() };
+      if (c.h && c.h.length && c.h[c.h.length - 1] === k) { var zs = (c.zs || []).slice(), z = zs.length ? zs.pop() : 0; return { poly: c.poly.map(function (q) { return apply(R, q); }), M: mul(R, c.M), h: c.h.slice(0, -1), z: z, zs: zs }; }
+      return { poly: c.poly, M: c.M, h: (c.h || []).slice(), z: c.z || 0, zs: (c.zs || []).slice() };
     });
+    // al desplegar, cada parte vuelve a la altura que tenía antes de ese pliegue (debajo de lo que la cubría)
+    capas = capas.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return (a[0].z - b[0].z) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
     var n = { capas: capas, marcas: e.marcas.slice(), plana: false, lineas: e.lineas.slice() };
     if (!capas.some(function (c) { return c.h.length; })) return { estado: desplegar(n) };
     return { estado: n };
