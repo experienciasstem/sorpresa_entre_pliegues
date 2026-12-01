@@ -59,7 +59,7 @@
     <h1>Del papel a la caja</h1>
     <div class="tabs" role="tablist" aria-label="Secciones">
       <button role="tab" id="t1" aria-selected="true" aria-controls="v1">1 · Del papel a la caja</button>
-      <button role="tab" id="t2" aria-selected="false" aria-controls="v2">2 · Los elementos de la caja</button>
+      <button role="tab" id="t2" aria-selected="false" aria-controls="v2">2 · Los elementos geométricos</button>
     </div>
   </div>
 
@@ -89,7 +89,7 @@
         <button class="btn" id="bVert" aria-pressed="false">Vértices</button>
       </div>
       <div class="grupo"><button class="btn" id="girIzq" aria-label="Girar a la izquierda">⟲ Girar</button><button class="btn" id="girDer" aria-label="Girar a la derecha">Girar ⟳</button></div>
-      <div class="grupo"><button class="btn" id="bTapa" aria-pressed="false">Ver con tapa</button></div>
+      <div class="grupo"><button class="btn" id="bTapa" aria-pressed="false">Poner la tapa</button></div>
       <p id="nota2" style="font-size:15px;color:#3d5563">La Caja Masu es abierta: no tiene la cara de arriba.</p>
     </div>
   </div>
@@ -158,7 +158,7 @@
   function caja(svgId, opt){
     var ang = opt.ang, cx = opt.cx, cy = opt.cy, esc = opt.esc, P = {};
     Object.keys(V).forEach(function(k){ P[k] = proy(V[k], ang, cx, cy, esc); });
-    var caras = CARAS.slice(); if (opt.tapa) caras.push(TAPA);
+    var caras = CARAS.slice();
     // orden por profundidad (más lejos primero)
     caras = caras.map(function(f){ var z=0; f.v.forEach(function(k){z+=P[k][2];}); return {f:f, z:z/f.v.length}; })
       .sort(function(a,b){ var r=function(o){return o.f.n==='base'?-99:(o.f.n==='tapa'?99:o.z);}; return r(a)-r(b); });
@@ -178,9 +178,18 @@
         if (opt.on.esquinas){ out += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+((a[0]+A[0])/2+ (bb[0]-a[0])*.18)+'" y2="'+((a[1]+A[1])/2+(bb[1]-a[1])*.18)+'" stroke="#c0392b" stroke-width="2.2" stroke-dasharray="4 3"/>'; }
       }
     });
+    // tapa: una pieza aparte, de otro color, que baja y se apoya encima de la caja
+    if (opt.tapaT > 0){
+      var s2 = 1.08, off = (1 - opt.tapaT) * 1.0, y0 = H - 0.18 + off, y1 = H + 0.04 + off, L = {};
+      [['a',-1,-1],['b',1,-1],['c',1,1],['d',-1,1]].forEach(function(q){ L[q[0]] = proy([q[1]*s2, y0, q[2]*s2], ang, cx, cy, esc); L[q[0].toUpperCase()] = proy([q[1]*s2, y1, q[2]*s2], ang, cx, cy, esc); });
+      var lados = [['a','b','B','A'],['b','c','C','B'],['c','d','D','C'],['d','a','A','D']].map(function(v){ var z=0; v.forEach(function(k){z+=L[k][2];}); return {v:v, z:z/4}; }).sort(function(p,q){ return p.z-q.z; });
+      var pol = function(v, col){ return '<polygon points="'+v.map(function(k){return L[k][0].toFixed(1)+','+L[k][1].toFixed(1);}).join(' ')+'" fill="'+col+'" stroke="#153244" stroke-width="1.6" stroke-linejoin="round"/>'; };
+      lados.forEach(function(o){ out += pol(o.v, '#b9aef0'); });
+      out += pol(['A','B','C','D'], '#cfc8f3');
+    }
     if (opt.aristas){
       ARISTAS.forEach(function(e){ out += '<line x1="'+P[e[0]][0]+'" y1="'+P[e[0]][1]+'" x2="'+P[e[1]][0]+'" y2="'+P[e[1]][1]+'" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>'; });
-      if (opt.tapa) BORDES.forEach(function(e){ out += '<line x1="'+P[e[0]][0]+'" y1="'+P[e[0]][1]+'" x2="'+P[e[1]][0]+'" y2="'+P[e[1]][1]+'" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>'; });
+      if (opt.tapaT === 1 && false) BORDES.forEach(function(e){ out += '<line x1="'+P[e[0]][0]+'" y1="'+P[e[0]][1]+'" x2="'+P[e[1]][0]+'" y2="'+P[e[1]][1]+'" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>'; });
     }
     if (opt.vert){
       Object.keys(P).forEach(function(k){ out += '<circle cx="'+P[k][0]+'" cy="'+P[k][1]+'" r="7" fill="#596CCA" stroke="#fff" stroke-width="2"/>'; });
@@ -205,14 +214,22 @@
   document.getElementById('sig').onclick = function(){ if(paso<PASOS.length-1){paso++;pintarPaso();} };
 
   /* ---------- Sección 2 ---------- */
-  var st = {ang:-0.6, caras:false, aristas:false, vert:false, tapa:false};
+  var st = {ang:-0.6, caras:false, aristas:false, vert:false, tapa:false, tapaT:0}, anim = null;
   function pintar2(){
-    caja('caja2', {ang:st.ang, cx:200, cy:160, esc:110, caras:st.caras, aristas:st.aristas, vert:st.vert, tapa:st.tapa});
+    caja('caja2', {ang:st.ang, cx:200, cy:160, esc:110, caras:st.caras, aristas:st.aristas, vert:st.vert, tapaT:st.tapaT});
     document.getElementById('vistaTxt').textContent = st.tapa ? 'Caja con tapa' : 'Caja abierta';
     document.getElementById('nota2').textContent = st.tapa ? 'Con la tapa, el conjunto se parece a un prisma cerrado de base cuadrada.' : 'La Caja Masu es abierta: no tiene la cara de arriba.';
   }
   function toggle(id, key){ var b=document.getElementById(id); b.onclick=function(){ st[key]=!st[key]; b.setAttribute('aria-pressed', String(st[key])); pintar2(); }; }
-  toggle('bCaras','caras'); toggle('bAristas','aristas'); toggle('bVert','vert'); toggle('bTapa','tapa');
+  toggle('bCaras','caras'); toggle('bAristas','aristas'); toggle('bVert','vert');
+  // la tapa baja (o sube) con una animación corta
+  var bT = document.getElementById('bTapa'), quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  bT.onclick = function(){
+    st.tapa = !st.tapa; bT.setAttribute('aria-pressed', String(st.tapa)); bT.textContent = st.tapa ? 'Sacar la tapa' : 'Poner la tapa';
+    var desde = st.tapaT, hasta = st.tapa ? 1 : 0, t0 = performance.now(), dur = quieto ? 0 : 900;
+    if (anim) cancelAnimationFrame(anim);
+    (function paso(t){ var k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3); st.tapaT = desde + (hasta - desde) * e; pintar2(); if (k < 1) anim = requestAnimationFrame(paso); else anim = null; })(t0);
+  };
   document.getElementById('girIzq').onclick = function(){ st.ang -= 0.35; pintar2(); };
   document.getElementById('girDer').onclick = function(){ st.ang += 0.35; pintar2(); };
   // arrastrar para girar
