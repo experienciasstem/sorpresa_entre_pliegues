@@ -84,27 +84,16 @@
 <div class="app" role="application" aria-label="Simulador ¿Qué pasa si lo pliego?">
   <div class="barra">
     <h1>¿Qué pasa si lo pliego?</h1>
-    <div class="modos" role="tablist" aria-label="Modo del simulador">
-      <button role="tab" id="tab-plegar" aria-selected="true" aria-controls="panel-plegar">Retos de pliegues</button>
-      <button role="tab" id="tab-base" aria-selected="false" aria-controls="panel-base">Base y paredes</button>
-    </div>
   </div>
   <div class="cuerpo">
     <div class="escenario" id="escenario">
       <svg id="lienzo" width="340" height="340" viewBox="0 0 340 340" role="img" aria-label="Hoja de papel"></svg>
-      <div class="escena oculto" id="escena" aria-hidden="true">
-        <div class="hoja3d" id="hoja3d">
-          <div class="cara esq e-no"></div><div class="cara esq e-ne"></div><div class="cara esq e-so"></div><div class="cara esq e-se"></div>
-          <div class="cara pared p-n"></div><div class="cara pared p-s"></div><div class="cara pared p-o"></div><div class="cara pared p-e"></div>
-          <div class="cara base"></div>
-        </div>
-      </div>
       <div class="estado" id="estado">Hoja sin plegar</div>
       <div class="leyenda" id="leyenda"><span><i style="background:#FFF6CF"></i>Frente</span><span><i style="background:#8DE2D6"></i>Dorso</span><span><i style="border:0;border-top:2.5px dashed #79C7C3;border-radius:0;height:0;width:18px;vertical-align:4px"></i>Marca</span></div>
-      <div class="leyenda ley3d oculto" id="leyenda3d"><span><i class="b"></i>Base</span><span><i class="p"></i>Paredes</span><span><i class="e"></i>Esquinas</span></div>
+      <div class="leyenda oculto" id="leyendaBase"><span><i style="background:#FFCC00"></i>Base</span><span><i style="background:#8DE2D6"></i>Paredes</span><span><i style="background:#FFF6CF"></i>Esquinas</span></div>
     </div>
 
-    <div class="panel" id="panel-plegar" role="tabpanel" aria-labelledby="tab-plegar">
+    <div class="panel" id="panel-plegar">
       <div class="reto" id="retoBox">
         <button class="nav" id="retoAnt" aria-label="Reto anterior">‹</button>
         <span class="num" id="retoNum">Reto 1 de 5</span>
@@ -123,15 +112,6 @@
       <div class="msj" id="msj" aria-live="polite"></div>
     </div>
 
-    <div class="panel oculto" id="panel-base" role="tabpanel" aria-labelledby="tab-base">
-      <h2>¿Dónde están la base y las paredes?</h2>
-      <div class="msj" id="msjBase" aria-live="polite"></div>
-      <div class="acciones">
-        <button class="btn prim" id="levantar">Levantar las paredes</button>
-        <button class="btn" id="girar">Girar la vista</button>
-        <button class="btn" id="volver">Volver a plegar</button>
-      </div>
-    </div>
   </div>
 </div>
 <script>
@@ -369,6 +349,14 @@ var Pliegue = (function () {
   function dibujar(){
     var s = '<rect x="'+off+'" y="'+off+'" width="'+escala+'" height="'+escala+'" fill="none" stroke="#b8c7cf" stroke-width="1.5" stroke-dasharray="4 4"/>';
     s += E.svgCapas(estado, escala, off);
+    var conBase = estado.plana && reto === RETOS.length-1 && E.hayBase(estado.marcas);
+    document.getElementById('leyenda').classList.toggle('oculto', conBase); document.getElementById('leyendaBase').classList.toggle('oculto', !conBase);
+    if (conBase){
+      var q=escala/4, X0=off+q, X1=off+3*q;
+      s += '<g opacity=".75"><rect x="'+X0+'" y="'+X0+'" width="'+(2*q)+'" height="'+(2*q)+'" fill="#FFCC00"/>' +
+        '<rect x="'+X0+'" y="'+off+'" width="'+(2*q)+'" height="'+q+'" fill="#8DE2D6"/><rect x="'+X0+'" y="'+X1+'" width="'+(2*q)+'" height="'+q+'" fill="#8DE2D6"/>' +
+        '<rect x="'+off+'" y="'+X0+'" width="'+q+'" height="'+(2*q)+'" fill="#8DE2D6"/><rect x="'+X1+'" y="'+X0+'" width="'+q+'" height="'+(2*q)+'" fill="#8DE2D6"/></g>';
+    }
     if (estado.plana) s += E.svgMarcas(estado, escala, off);
     lienzo.innerHTML = s;
     var capas = estado.capas.length;
@@ -382,7 +370,7 @@ var Pliegue = (function () {
     var l = leer(estado), r = RETOS[reto];
     if (r.ok(l, estado)){
       logrado[reto] = true; mostrarReto();
-      if (reto === RETOS.length-1) aviso('✔ ¡Lo lograron! Las marcas encierran un cuadrado en el centro. Toquen <b>Base y paredes</b> para ver qué partes formarían la caja.', 'ok');
+      if (reto === RETOS.length-1) aviso('✔ ¡Lo lograron! Las marcas encierran un cuadrado en el centro: podría ser <b>la base</b> de una caja (en amarillo). Los rectángulos de los costados (en verde) podrían ser <b>las paredes</b>. ¿Y las esquinas?', 'ok');
       else aviso('✔ ¡Lo lograron! Quedó <b>' + l.nombre + '</b>' + (l.parte ? ' que ocupa <b>' + l.parte + '</b>' : '') + '. Toquen › para el reto siguiente.', 'ok');
       return;
     }
@@ -397,50 +385,6 @@ var Pliegue = (function () {
   document.getElementById('deshacer').onclick = function(){ if (!historial.length) return; estado = historial.pop(); dibujar(); revisar(); };
   document.getElementById('desplegar').onclick = function(){ historial.push(estado); estado = E.desplegar(estado); dibujar(); revisar(); };
   document.getElementById('reiniciar').onclick = function(){ historial.push(estado); estado = E.nuevaHoja(); dibujar(); aviso('Hoja nueva, sin marcas. ¡A probar otra vez!'); };
-  // modos
-  var tabP = document.getElementById('tab-plegar'), tabB = document.getElementById('tab-base');
-  function modo(m){
-    var base = m === 'base';
-    tabP.setAttribute('aria-selected', String(!base)); tabB.setAttribute('aria-selected', String(base));
-    document.getElementById('panel-plegar').classList.toggle('oculto', base);
-    document.getElementById('panel-base').classList.toggle('oculto', !base);
-    if (base) prepararBase(); else { mostrar3d(false); dibujar(); }
-  }
-  tabP.onclick = function(){ modo('plegar'); }; tabB.onclick = function(){ modo('base'); };
-  [tabP, tabB].forEach(function(t){ t.addEventListener('keydown', function(e){ if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ var o = t === tabP ? tabB : tabP; o.focus(); o.click(); } }); });
-  var hoja3d = document.getElementById('hoja3d'), msjBase = document.getElementById('msjBase'), vista = 0;
-  function mostrar3d(si){
-    document.getElementById('escena').classList.toggle('oculto', !si);
-    lienzo.classList.toggle('oculto', si);
-    document.getElementById('leyenda').classList.toggle('oculto', si);
-    document.getElementById('leyenda3d').classList.toggle('oculto', !si);
-    document.getElementById('estado').classList.toggle('oculto', si);
-  }
-  function prepararBase(){
-    var marcas = estado.marcas, ok = E.hayBase(marcas);
-    hoja3d.classList.remove('arriba');
-    document.getElementById('levantar').textContent = 'Levantar las paredes';
-    document.getElementById('levantar').disabled = !ok; document.getElementById('girar').disabled = !ok;
-    if (ok){
-      mostrar3d(true);
-      msjBase.className = 'msj';
-      msjBase.textContent = 'Las marcas encierran un cuadrado en el centro: puede ser la base. Las partes de los costados podrían ser las paredes. ¿Qué pasará al levantarlas?';
-    } else {
-      mostrar3d(false);
-      var s = '<rect x="'+off+'" y="'+off+'" width="'+escala+'" height="'+escala+'" fill="#FFF6CF" stroke="#153244" stroke-width="2"/>' + E.svgMarcas(estado, escala, off);
-      lienzo.innerHTML = s;
-      msjBase.className = 'msj aviso';
-      msjBase.textContent = marcas.length ? 'Con estas marcas todavía no queda encerrada una base en el centro de la hoja. Vuelvan a “Retos de pliegues” y resuelvan el reto 5.' : 'La hoja no tiene marcas todavía. Vuelvan a “Retos de pliegues” y resuelvan el reto 5: marcar un cuadrado en el centro.';
-    }
-  }
-  document.getElementById('levantar').onclick = function(){
-    var arriba = hoja3d.classList.toggle('arriba');
-    this.textContent = arriba ? 'Bajar las paredes' : 'Levantar las paredes';
-    msjBase.className = arriba ? 'msj aviso' : 'msj';
-    msjBase.textContent = arriba ? 'Las paredes subieron, pero ¿y las esquinas? Acá se ven separadas para que las observen; en la hoja real siguen unidas a las paredes y no se pueden cortar. ¿Qué podrían hacer con ellas?' : 'Las paredes volvieron a quedar planas. Observen otra vez dónde está cada parte.';
-  };
-  document.getElementById('girar').onclick = function(){ vista = (vista + 1) % 3; hoja3d.style.transform = ['rotateX(58deg) rotateZ(-32deg)','rotateX(58deg) rotateZ(48deg)','rotateX(20deg) rotateZ(-10deg)'][vista]; };
-  document.getElementById('volver').onclick = function(){ tabP.focus(); modo('plegar'); };
   mostrarReto(); dibujar(); aviso('Elijan un pliegue: la parte amarilla del botón es la que se dobla. Si se traban, toquen “Pista”.');
 })();
 </script>
