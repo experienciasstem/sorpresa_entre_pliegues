@@ -20,6 +20,7 @@
   .cuerpo{flex:1;display:grid;grid-template-columns:400px 1fr;min-height:0}
   .escenario{position:relative;background:repeating-linear-gradient(0deg,#f6f9fa 0 23px,#edf3f5 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,#edf3f5 23px 24px);display:flex;align-items:center;justify-content:center;border-right:2px solid var(--gris)}
   .escenario svg{display:block}
+  .toque{position:absolute;left:10px;bottom:42px;font-size:15px;font-weight:600;background:var(--amarillo);color:var(--azul);padding:4px 12px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
   .leyenda{position:absolute;left:10px;bottom:8px;display:flex;gap:12px;font-size:15px;background:rgba(255,255,255,.9);padding:4px 10px;border-radius:999px}
   .leyenda i{display:inline-block;width:14px;height:14px;border:1.5px solid var(--azul);border-radius:3px;vertical-align:-2px;margin-right:4px}
   .estado{position:absolute;right:10px;top:8px;font-size:15px;font-weight:700;background:#fff;border:1.5px solid var(--gris);padding:3px 10px;border-radius:999px}
@@ -77,7 +78,7 @@
 <div class="app" role="application" aria-label="Simulador Practicamos los pliegues">
   <div class="barra">
     <h1>Practicamos los pliegues</h1>
-    <div class="modos" role="tablist" aria-label="Modo del simulador">
+    <div class="modos oculto" role="tablist" aria-label="Modo del simulador">
       <button role="tab" id="tab-plegar" aria-selected="true" aria-controls="panel-plegar">Plegar</button>
       <button role="tab" id="tab-base" aria-selected="false" aria-controls="panel-base">Base y paredes</button>
     </div>
@@ -93,6 +94,7 @@
         </div>
       </div>
       <div class="estado" id="estado">Hoja sin plegar</div>
+      <div class="toque oculto" id="toque" aria-hidden="true">Toquen una parte doblada para desplegarla</div>
       <div class="leyenda" id="leyenda"><span><i style="background:#FFF6CF"></i>Frente</span><span><i style="background:#8DE2D6"></i>Dorso</span><span><i style="border:0;border-top:2.5px dashed #79C7C3;border-radius:0;height:0;width:18px;vertical-align:4px"></i>Marca</span></div>
       <div class="leyenda ley3d oculto" id="leyenda3d"><span><i class="b"></i>Base</span><span><i class="p"></i>Paredes</span><span><i class="e"></i>Esquinas</span></div>
     </div>
@@ -109,7 +111,7 @@
         <button class="btn" id="reiniciar">Hoja nueva</button>
       </div>
       <div class="msj" id="msj" aria-live="polite">Toquen un pliegue para ver cómo cambia la hoja. La parte amarilla del botón es la que se dobla. Para desplegar un solo pliegue, toquen esa parte en la hoja.</div>
-      <div class="pruebas"><button class="btn amar" id="guardar">Guardar prueba</button><span>Mis pruebas:</span><div id="pruebas" style="display:flex;gap:6px"></div></div>
+      <div class="pruebas"><button class="btn amar" id="guardar">Guardar prueba</button><div id="pruebas" style="display:flex;gap:6px" aria-label="Mis pruebas"></div><button class="btn" id="descargar" title="Descarga una imagen con las pruebas guardadas">Descargar</button></div>
     </div>
 
     <div class="panel oculto" id="panel-base" role="tabpanel" aria-labelledby="tab-base">
@@ -266,6 +268,16 @@ var Pliegue = (function () {
   }
   function desplegar(e) { return { capas: nuevaHoja().capas, marcas: e.marcas.slice(), plana: true, lineas: [] }; }
   function dentroPoly(pt, poly) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if (((a[1] > pt[1]) !== (b[1] > pt[1])) && (pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0])) c = !c; } return c; }
+  /* Pliegue que se desplegaría al tocar el punto: devuelve su número, o -1 si ahí no hay solapa que se pueda desplegar. */
+  function solapaEn(e, pt) {
+    if (e.plana) return -1;
+    var cap = null;
+    for (var i = e.capas.length - 1; i >= 0; i--) if (dentroPoly(pt, e.capas[i].poly)) { cap = e.capas[i]; break; }
+    if (!cap || !cap.h || !cap.h.length) return -1;
+    var k = cap.h[cap.h.length - 1], tapada = false;
+    e.capas.forEach(function (c) { if (c.h && c.h.indexOf(k) >= 0 && c.h[c.h.length - 1] !== k) tapada = true; });
+    return tapada ? -1 : k;
+  }
   /* Despliega solo el pliegue de la solapa tocada, si no quedó tapada por otro pliegue posterior. */
   function desplegarSolapa(e, pt) {
     var cap = null;
@@ -371,7 +383,7 @@ var Pliegue = (function () {
     return out;
   }
 
-  return { PRESETS: PRESETS, girar: girar, desplegarSolapa: desplegarSolapa, nuevaHoja: nuevaHoja, clonar: clonar, plegar: plegar, desplegar: desplegar,
+  return { PRESETS: PRESETS, girar: girar, solapaEn: solapaEn, desplegarSolapa: desplegarSolapa, nuevaHoja: nuevaHoja, clonar: clonar, plegar: plegar, desplegar: desplegar,
     hayBase: hayBase, hayGrillaMasu: hayGrillaMasu, svgCapas: svgCapas, svgMarcas: svgMarcas, svgIcono: svgIcono, reflection: reflection, side: side, clip: clip, apply: apply };
 })();
 
@@ -392,7 +404,10 @@ var Pliegue = (function () {
     var s = '<rect x="'+off+'" y="'+off+'" width="'+escala+'" height="'+escala+'" fill="none" stroke="#b8c7cf" stroke-width="1.5" stroke-dasharray="4 4"/>';
     s += E.svgCapas(estado, escala, off);
     if (estado.plana) s += E.svgMarcas(estado, escala, off);
+    s += '<g id="resalte" pointer-events="none"></g>';
     lienzo.innerHTML = s;
+    var hayToque = !estado.plana && estado.capas.some(function (c) { return c.h && c.h.length; });
+    var tq = document.getElementById('toque'); if (tq) tq.classList.toggle('oculto', !hayToque || document.getElementById('lienzo').classList.contains('oculto'));
     var capas = estado.capas.length;
     document.getElementById('estado').textContent = estado.plana ? (estado.marcas.length ? 'Hoja desplegada: se ven las marcas' : 'Hoja sin plegar') : ('Plegada · ' + capas + (capas === 1 ? ' capa' : ' capas de papel'));
     lienzo.setAttribute('aria-label', estado.plana ? 'Hoja cuadrada desplegada con ' + estado.marcas.length + ' marcas de pliegues' : 'Hoja plegada con ' + capas + ' capas');
@@ -409,13 +424,34 @@ var Pliegue = (function () {
     if (!ok) grillaAvisada = false;
     return false;
   }
+  /* ¿La hoja quedó como un rombo (las cuatro puntas al centro sin girar)? */
+  function esRombo(e){
+    var pts = []; e.capas.forEach(function(c){ pts = pts.concat(c.poly); });
+    var xs = pts.map(function(q){ return q[0]; }), ys = pts.map(function(q){ return q[1]; });
+    var lleno = Math.min.apply(null, xs) < 0.01 && Math.max.apply(null, xs) > 0.99 && Math.min.apply(null, ys) < 0.01 && Math.max.apply(null, ys) > 0.99;
+    return lleno && pts.every(function(q){ return Math.abs(q[0] - 0.5) + Math.abs(q[1] - 0.5) < 0.501; });
+  }
   function plegar(id){
+    var eraRombo = !estado.plana && /^borde/.test(id) && esRombo(estado);
     var nuevo = E.plegar(estado, id);
     if (!nuevo){ aviso('De ese lado no hay papel para doblar. Prueben otro pliegue o desplieguen la hoja.', 'aviso'); return; }
     historial.push(estado); estado = nuevo; dibujar();
+    if (eraRombo) { aviso('Atención: en el video, antes de llevar los bordes al centro, giran la hoja para que quede apoyada sobre un lado. Toquen “Deshacer”, después “↻ Girar” y vuelvan a probar.', 'aviso'); return; }
     aviso(E.PRESETS[id].nombre + '. ¿Qué forma tiene ahora el papel? ¿Qué partes quedaron superpuestas?'); avisoGrilla();
   }
   lienzo.style.cursor = 'pointer';
+  /* Al pasar el mouse sobre una solapa, se resalta lo que se desplegaría */
+  function puntoHoja(ev){ var r = lienzo.getBoundingClientRect(); return [((ev.clientX - r.left) * 340 / r.width - off) / escala, ((ev.clientY - r.top) * 340 / r.height - off) / escala]; }
+  lienzo.addEventListener('mousemove', function (ev) {
+    var g = document.getElementById('resalte'); if (!g) return;
+    var k = E.solapaEn(estado, puntoHoja(ev));
+    lienzo.style.cursor = k >= 0 ? 'pointer' : 'default';
+    if (k < 0) { g.innerHTML = ''; return; }
+    g.innerHTML = estado.capas.filter(function (c) { return c.h && c.h[c.h.length - 1] === k; }).map(function (c) {
+      return '<polygon points="' + c.poly.map(function (q) { return (off + q[0] * escala).toFixed(1) + ',' + (off + q[1] * escala).toFixed(1); }).join(' ') + '" fill="rgba(255,204,0,.35)" stroke="#FFCC00" stroke-width="4" stroke-linejoin="round"/>';
+    }).join('');
+  });
+  lienzo.addEventListener('mouseleave', function () { var g = document.getElementById('resalte'); if (g) g.innerHTML = ''; });
   lienzo.addEventListener('click', function (ev) {
     if (estado.plana) return;
     var r = lienzo.getBoundingClientRect(), x = (ev.clientX - r.left) * 340 / r.width, y = (ev.clientY - r.top) * 340 / r.height;
@@ -439,6 +475,29 @@ var Pliegue = (function () {
       cont.appendChild(b);
     });
     aviso('Guardaron la prueba. Pueden guardar hasta 4 y tocarlas para compararlas.');
+  };
+  /* Descarga una imagen PNG con las pruebas guardadas (o con la hoja actual, si no guardaron ninguna) */
+  document.getElementById('descargar').onclick = function(){
+    var lista = pruebas.length ? pruebas : [estado], T = 260, M = 20, W = lista.length * (T + M) + M, H = T + 2 * M + 34;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><rect width="100%" height="100%" fill="#ffffff"/>';
+    lista.forEach(function(p, i){
+      var x = M + i * (T + M);
+      svg += '<text x="' + (x + T / 2) + '" y="' + (M + 16) + '" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="18" font-weight="700" fill="#153244">' + (pruebas.length ? 'Prueba ' + (i + 1) : 'Mi hoja') + '</text>';
+      svg += '<g transform="translate(' + x + ',' + (M + 30) + ')"><rect x="0" y="0" width="' + T + '" height="' + T + '" fill="none" stroke="#b8c7cf" stroke-dasharray="4 4"/>' + E.svgCapas(p, T, 0) + (p.plana ? E.svgMarcas(p, T, 0) : '') + '</g>';
+    });
+    svg += '</svg>';
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2;
+      var ctx = c.getContext('2d'); ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+      c.toBlob(function(b){
+        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mis-pruebas-de-pliegues.png';
+        document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        aviso(pruebas.length ? 'Descargaron una imagen con sus pruebas.' : 'Todavía no guardaron pruebas: descargaron una imagen de la hoja como está ahora.');
+      });
+    };
+    img.onerror = function(){ aviso('No se pudo preparar la imagen para descargar.', 'aviso'); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };
   // modos
   var tabP = document.getElementById('tab-plegar'), tabB = document.getElementById('tab-base');

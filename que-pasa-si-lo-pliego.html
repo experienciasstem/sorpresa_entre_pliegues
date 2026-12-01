@@ -20,6 +20,7 @@
   .cuerpo{flex:1;display:grid;grid-template-columns:400px 1fr;min-height:0}
   .escenario{position:relative;background:repeating-linear-gradient(0deg,#f6f9fa 0 23px,#edf3f5 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,#edf3f5 23px 24px);display:flex;align-items:center;justify-content:center;border-right:2px solid var(--gris)}
   .escenario svg{display:block}
+  .toque{position:absolute;left:10px;bottom:42px;font-size:15px;font-weight:600;background:var(--amarillo);color:var(--azul);padding:4px 12px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
   .leyenda{position:absolute;left:10px;bottom:8px;display:flex;gap:12px;font-size:15px;background:rgba(255,255,255,.9);padding:4px 10px;border-radius:999px}
   .leyenda i{display:inline-block;width:14px;height:14px;border:1.5px solid var(--azul);border-radius:3px;vertical-align:-2px;margin-right:4px}
   .estado{position:absolute;right:10px;top:8px;font-size:15px;font-weight:700;background:#fff;border:1.5px solid var(--gris);padding:3px 10px;border-radius:999px}
@@ -89,6 +90,7 @@
     <div class="escenario" id="escenario">
       <svg id="lienzo" width="340" height="340" viewBox="0 0 340 340" role="img" aria-label="Hoja de papel"></svg>
       <div class="estado" id="estado">Hoja sin plegar</div>
+      <div class="toque oculto" id="toque" aria-hidden="true">Toquen una parte doblada para desplegarla</div>
       <div class="leyenda" id="leyenda"><span><i style="background:#FFF6CF"></i>Frente</span><span><i style="background:#8DE2D6"></i>Dorso</span><span><i style="border:0;border-top:2.5px dashed #79C7C3;border-radius:0;height:0;width:18px;vertical-align:4px"></i>Marca</span></div>
       <div class="leyenda oculto" id="leyendaBase"><span><i style="background:#FFCC00"></i>Base</span><span><i style="background:#8DE2D6"></i>Paredes</span><span><i style="background:#FFF6CF"></i>Esquinas</span></div>
     </div>
@@ -259,6 +261,16 @@ var Pliegue = (function () {
   }
   function desplegar(e) { return { capas: nuevaHoja().capas, marcas: e.marcas.slice(), plana: true, lineas: [] }; }
   function dentroPoly(pt, poly) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if (((a[1] > pt[1]) !== (b[1] > pt[1])) && (pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0])) c = !c; } return c; }
+  /* Pliegue que se desplegaría al tocar el punto: devuelve su número, o -1 si ahí no hay solapa que se pueda desplegar. */
+  function solapaEn(e, pt) {
+    if (e.plana) return -1;
+    var cap = null;
+    for (var i = e.capas.length - 1; i >= 0; i--) if (dentroPoly(pt, e.capas[i].poly)) { cap = e.capas[i]; break; }
+    if (!cap || !cap.h || !cap.h.length) return -1;
+    var k = cap.h[cap.h.length - 1], tapada = false;
+    e.capas.forEach(function (c) { if (c.h && c.h.indexOf(k) >= 0 && c.h[c.h.length - 1] !== k) tapada = true; });
+    return tapada ? -1 : k;
+  }
   /* Despliega solo el pliegue de la solapa tocada, si no quedó tapada por otro pliegue posterior. */
   function desplegarSolapa(e, pt) {
     var cap = null;
@@ -344,7 +356,7 @@ var Pliegue = (function () {
     return out;
   }
 
-  return { PRESETS: PRESETS, girar: girar, desplegarSolapa: desplegarSolapa, nuevaHoja: nuevaHoja, clonar: clonar, plegar: plegar, desplegar: desplegar,
+  return { PRESETS: PRESETS, girar: girar, solapaEn: solapaEn, desplegarSolapa: desplegarSolapa, nuevaHoja: nuevaHoja, clonar: clonar, plegar: plegar, desplegar: desplegar,
     hayBase: hayBase, svgCapas: svgCapas, svgMarcas: svgMarcas, svgIcono: svgIcono, reflection: reflection, side: side, clip: clip, apply: apply };
 })();
 
@@ -415,7 +427,10 @@ var Pliegue = (function () {
         '<rect x="'+off+'" y="'+X0+'" width="'+q+'" height="'+(2*q)+'" fill="#8DE2D6"/><rect x="'+X1+'" y="'+X0+'" width="'+q+'" height="'+(2*q)+'" fill="#8DE2D6"/></g>';
     }
     if (estado.plana) s += E.svgMarcas(estado, escala, off);
+    s += '<g id="resalte" pointer-events="none"></g>';
     lienzo.innerHTML = s;
+    var hayToque = !estado.plana && estado.capas.some(function (c) { return c.h && c.h.length; });
+    var tq = document.getElementById('toque'); if (tq) tq.classList.toggle('oculto', !hayToque || document.getElementById('lienzo').classList.contains('oculto'));
     var capas = estado.capas.length;
     document.getElementById('estado').textContent = estado.plana ? (estado.marcas.length ? 'Hoja desplegada: se ven las marcas' : 'Hoja sin plegar') : ('Plegada · ' + capas + (capas === 1 ? ' capa' : ' capas de papel'));
     lienzo.setAttribute('aria-label', estado.plana ? 'Hoja cuadrada desplegada con ' + estado.marcas.length + ' marcas de pliegues' : 'Hoja plegada con ' + capas + ' capas');
@@ -442,6 +457,18 @@ var Pliegue = (function () {
     historial.push(estado); estado = nuevo; dibujar(); revisar();
   }
   lienzo.style.cursor = 'pointer';
+  /* Al pasar el mouse sobre una solapa, se resalta lo que se desplegaría */
+  function puntoHoja(ev){ var r = lienzo.getBoundingClientRect(); return [((ev.clientX - r.left) * 340 / r.width - off) / escala, ((ev.clientY - r.top) * 340 / r.height - off) / escala]; }
+  lienzo.addEventListener('mousemove', function (ev) {
+    var g = document.getElementById('resalte'); if (!g) return;
+    var k = E.solapaEn(estado, puntoHoja(ev));
+    lienzo.style.cursor = k >= 0 ? 'pointer' : 'default';
+    if (k < 0) { g.innerHTML = ''; return; }
+    g.innerHTML = estado.capas.filter(function (c) { return c.h && c.h[c.h.length - 1] === k; }).map(function (c) {
+      return '<polygon points="' + c.poly.map(function (q) { return (off + q[0] * escala).toFixed(1) + ',' + (off + q[1] * escala).toFixed(1); }).join(' ') + '" fill="rgba(255,204,0,.35)" stroke="#FFCC00" stroke-width="4" stroke-linejoin="round"/>';
+    }).join('');
+  });
+  lienzo.addEventListener('mouseleave', function () { var g = document.getElementById('resalte'); if (g) g.innerHTML = ''; });
   lienzo.addEventListener('click', function (ev) {
     if (estado.plana) return;
     var r = lienzo.getBoundingClientRect(), x = (ev.clientX - r.left) * 340 / r.width, y = (ev.clientY - r.top) * 340 / r.height;
