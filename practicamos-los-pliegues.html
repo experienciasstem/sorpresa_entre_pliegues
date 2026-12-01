@@ -416,12 +416,28 @@ var Pliegue = (function () {
     document.getElementById('girar').disabled = estado.plana;
   }
   function aviso(t, tipo){ msj.textContent = t; msj.className = 'msj' + (tipo ? ' ' + tipo : ''); }
-  /* Cuando queda marcada la grilla de la Caja Masu, avisa que el resto del armado se hace con el papel. */
-  var grillaAvisada = false;
+  /* Avisos del recorrido del video: grilla marcada (3:54) y último paso que se puede hacer en plano (4:45). */
+  var grillaAvisada = 0, finalAvisado = false;
+  function esPasoFinal(e){
+    if (e.plana) return false;
+    var pts = []; e.capas.forEach(function(c){ pts = pts.concat(c.poly); });
+    for (var k = 0; k < 4; k++){
+      var a = k * Math.PI / 4, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]];
+      var pu = pts.map(function(q){ return q[0] * u[0] + q[1] * u[1]; }), pv = pts.map(function(q){ return q[0] * v[0] + q[1] * v[1]; });
+      var ru = Math.max.apply(null, pu) - Math.min.apply(null, pu), rv = Math.max.apply(null, pv) - Math.min.apply(null, pv);
+      if ((Math.abs(ru - 0.354) < 0.01 && Math.abs(rv - 1.414) < 0.01) || (Math.abs(rv - 0.354) < 0.01 && Math.abs(ru - 1.414) < 0.01)) return true;
+    }
+    return false;
+  }
   function avisoGrilla(){
-    var ok = E.hayGrillaMasu(estado.marcas);
-    if (ok && !grillaAvisada){ grillaAvisada = true; aviso('¡Listo! Ya quedó marcada la grilla de la Caja Masu, como en el minuto 3:54 del video. Lo que sigue (abrir las puntas y levantar las paredes) no se puede hacer en la pantalla: continúen con su hoja de papel.', 'ok'); return true; }
-    if (!ok) grillaAvisada = false;
+    var grilla = E.hayGrillaMasu(estado.marcas);
+    if (grilla && esPasoFinal(estado)){
+      if (!finalAvisado){ finalAvisado = true; aviso('¡Listo! Llegaron hasta el minuto 4:45 del video. Lo que sigue (aplastar las puntas y levantar las paredes) no se puede hacer en la pantalla: continúen con su hoja de papel.', 'ok'); }
+      return true;
+    }
+    finalAvisado = false;
+    if (grilla && grillaAvisada < 2){ grillaAvisada++; aviso('¡Muy bien! Ya quedó marcada la grilla, como en el minuto 3:54 del video. Sigan: abran dos puntas opuestas y lleven los bordes al centro.', 'ok'); return true; }
+    if (!grilla) grillaAvisada = 0;
     return false;
   }
   /* ¿La hoja quedó como un rombo (las cuatro puntas al centro sin girar)? */
@@ -463,7 +479,7 @@ var Pliegue = (function () {
   document.getElementById('girar').onclick = function(){ if (estado.plana) return; historial.push(estado); estado = E.girar(estado); dibujar(); aviso('Giraron la hoja. Pueden seguir girándola hasta que quede como la necesitan y después elegir el próximo pliegue.'); avisoGrilla(); };
   document.getElementById('deshacer').onclick = function(){ if (!historial.length) return; estado = historial.pop(); dibujar(); aviso('Deshicieron el último paso.'); avisoGrilla(); };
   document.getElementById('desplegar').onclick = function(){ historial.push(estado); estado = E.desplegar(estado); dibujar(); aviso('Desplegaron la hoja. Observen las marcas: ¿qué figuras quedaron dibujadas?'); avisoGrilla(); };
-  document.getElementById('reiniciar').onclick = function(){ historial.push(estado); estado = E.nuevaHoja(); grillaAvisada = false; dibujar(); aviso('Hoja nueva, sin marcas. ¡A probar otra vez!'); };
+  document.getElementById('reiniciar').onclick = function(){ historial.push(estado); estado = E.nuevaHoja(); grillaAvisada = 0; finalAvisado = false; dibujar(); aviso('Hoja nueva, sin marcas. ¡A probar otra vez!'); };
   document.getElementById('guardar').onclick = function(){
     pruebas.push(E.clonar(estado)); if (pruebas.length > 4) pruebas.shift();
     var cont = document.getElementById('pruebas'); cont.innerHTML = '';
