@@ -107,7 +107,7 @@
         <button class="btn prim" id="desplegar" disabled>Desplegar</button>
         <button class="btn" id="reiniciar">Hoja nueva</button>
       </div>
-      <div class="msj" id="msj" aria-live="polite">Toquen un pliegue para ver cómo cambia la hoja. La parte amarilla del botón es la que se dobla.</div>
+      <div class="msj" id="msj" aria-live="polite">Toquen un pliegue para ver cómo cambia la hoja. La parte amarilla del botón es la que se dobla. Para desplegar un solo pliegue, toquen esa parte en la hoja.</div>
       <div class="pruebas"><button class="btn amar" id="guardar">Guardar prueba</button><span>Mis pruebas:</span><div id="pruebas" style="display:flex;gap:6px"></div></div>
     </div>
 
@@ -199,7 +199,7 @@ var Pliegue = (function () {
   function onLine(poly, p, n) { return poly.filter(function (q) { return Math.abs(side(p, n, q)) < 1e-6; }); }
 
   function nuevaHoja() {
-    return { capas: [{ poly: [[0, 0], [1, 0], [1, 1], [0, 1]], M: ident() }], marcas: [], plana: true };
+    return { capas: [{ poly: [[0, 0], [1, 0], [1, 1], [0, 1]], M: ident(), h: [] }], marcas: [], plana: true, lineas: [] };
   }
   function clonar(e) { return JSON.parse(JSON.stringify(e)); }
 
@@ -231,13 +231,13 @@ var Pliegue = (function () {
   function plegar(e, id) {
     var f = PRESETS[id]; if (!f) return null;
     var L = lineaPara(e, id), p = L.p, n = L.n, R = reflection(p, n);
-    var quietas = [], movidas = [], marcas = e.marcas.slice(), seMovio = false;
+    var quietas = [], movidas = [], marcas = e.marcas.slice(), seMovio = false, k = (e.lineas || []).length;
     e.capas.forEach(function (c) {
       var mov = clip(c.poly, p, n, true), qui = clip(c.poly, p, n, false);
       var aMov = mov.length > 2 ? area(mov) : 0, aQui = qui.length > 2 ? area(qui) : 0;
       if (aMov > 1e-6) {
         seMovio = true;
-        movidas.push({ poly: mov.map(function (q) { return apply(R, q); }), M: mul(R, c.M) });
+        movidas.push({ poly: mov.map(function (q) { return apply(R, q); }), M: mul(R, c.M), h: (c.h || []).concat([k]) });
         // marca del pliegue sobre esta capa (en coordenadas de la hoja original)
         var pts = onLine(mov, p, n);
         if (pts.length >= 2) {
@@ -247,19 +247,39 @@ var Pliegue = (function () {
           if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) marcas.push([a, b]);
         }
       }
-      if (aQui > 1e-6) quietas.push({ poly: qui, M: c.M });
+      if (aQui > 1e-6) quietas.push({ poly: qui, M: c.M, h: (c.h || []).slice() });
     });
     if (!seMovio) return null;
     // al plegar, las capas que se mueven quedan arriba y en orden invertido
-    return { capas: quietas.concat(movidas.reverse()), marcas: marcas, plana: false };
+    return { capas: quietas.concat(movidas.reverse()), marcas: marcas, plana: false, lineas: (e.lineas || []).concat([{ p: p, n: n }]) };
   }
 
   /* Gira la hoja plegada un octavo de vuelta (45°) en sentido horario, alrededor del centro de la hoja. */
   function girar(e) {
     var k = Math.SQRT1_2, R = [k, k, -k, k, 0.5 - 0.5 * k + 0.5 * k, 0.5 - 0.5 * k - 0.5 * k];
-    return { capas: e.capas.map(function (c) { return { poly: c.poly.map(function (q) { return apply(R, q); }), M: mul(R, c.M) }; }), marcas: e.marcas.slice(), plana: e.plana };
+    return { capas: e.capas.map(function (c) { return { poly: c.poly.map(function (q) { return apply(R, q); }), M: mul(R, c.M), h: (c.h || []).slice() }; }), marcas: e.marcas.slice(), plana: e.plana,
+      lineas: (e.lineas || []).map(function (L) { return { p: apply(R, L.p), n: [R[0] * L.n[0] + R[2] * L.n[1], R[1] * L.n[0] + R[3] * L.n[1]] }; }) };
   }
-  function desplegar(e) { return { capas: nuevaHoja().capas, marcas: e.marcas.slice(), plana: true }; }
+  function desplegar(e) { return { capas: nuevaHoja().capas, marcas: e.marcas.slice(), plana: true, lineas: [] }; }
+  function dentroPoly(pt, poly) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if (((a[1] > pt[1]) !== (b[1] > pt[1])) && (pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0])) c = !c; } return c; }
+  /* Despliega solo el pliegue de la solapa tocada, si no quedó tapada por otro pliegue posterior. */
+  function desplegarSolapa(e, pt) {
+    var cap = null;
+    for (var i = e.capas.length - 1; i >= 0; i--) if (dentroPoly(pt, e.capas[i].poly)) { cap = e.capas[i]; break; }
+    if (!cap) return { error: 'fuera' };
+    if (!cap.h || !cap.h.length) return { error: 'base' };
+    var k = cap.h[cap.h.length - 1], tapada = false;
+    e.capas.forEach(function (c) { if (c.h && c.h.indexOf(k) >= 0 && c.h[c.h.length - 1] !== k) tapada = true; });
+    if (tapada) return { error: 'tapada' };
+    var L = e.lineas[k], R = reflection(L.p, L.n);
+    var capas = e.capas.map(function (c) {
+      if (c.h && c.h.length && c.h[c.h.length - 1] === k) return { poly: c.poly.map(function (q) { return apply(R, q); }), M: mul(R, c.M), h: c.h.slice(0, -1) };
+      return { poly: c.poly, M: c.M, h: (c.h || []).slice() };
+    });
+    var n = { capas: capas, marcas: e.marcas.slice(), plana: false, lineas: e.lineas.slice() };
+    if (!capas.some(function (c) { return c.h.length; })) return { estado: desplegar(n) };
+    return { estado: n };
+  }
 
   /* ¿Cuánto cubren las marcas un tramo de recta? (para detectar si quedó delimitada una base) */
   function cobertura(marcas, eje, valor, desde, hasta) {
@@ -325,7 +345,7 @@ var Pliegue = (function () {
     return out;
   }
 
-  return { PRESETS: PRESETS, girar: girar, nuevaHoja: nuevaHoja, clonar: clonar, plegar: plegar, desplegar: desplegar,
+  return { PRESETS: PRESETS, girar: girar, desplegarSolapa: desplegarSolapa, nuevaHoja: nuevaHoja, clonar: clonar, plegar: plegar, desplegar: desplegar,
     hayBase: hayBase, svgCapas: svgCapas, svgMarcas: svgMarcas, svgIcono: svgIcono, reflection: reflection, side: side, clip: clip, apply: apply };
 })();
 
@@ -361,6 +381,15 @@ var Pliegue = (function () {
     historial.push(estado); estado = nuevo; dibujar();
     aviso(E.PRESETS[id].nombre + '. ¿Qué forma tiene ahora el papel? ¿Qué partes quedaron superpuestas?');
   }
+  lienzo.style.cursor = 'pointer';
+  lienzo.addEventListener('click', function (ev) {
+    if (estado.plana) return;
+    var r = lienzo.getBoundingClientRect(), x = (ev.clientX - r.left) * 340 / r.width, y = (ev.clientY - r.top) * 340 / r.height;
+    var res = E.desplegarSolapa(estado, [(x - off) / escala, (y - off) / escala]);
+    if (res.error === 'base' || res.error === 'fuera') { aviso('Toquen una parte que esté doblada para desplegar solo ese pliegue.', 'aviso'); return; }
+    if (res.error === 'tapada') { aviso('Ese pliegue quedó tapado por otro. Primero desplieguen el que está encima.', 'aviso'); return; }
+    historial.push(estado); estado = res.estado; dibujar(); aviso('Desplegaron solo ese pliegue.');
+  });
   document.getElementById('girar').onclick = function(){ if (estado.plana) return; historial.push(estado); estado = E.girar(estado); dibujar(); aviso('Giraron la hoja. Pueden seguir girándola hasta que quede como la necesitan y después elegir el próximo pliegue.'); };
   document.getElementById('deshacer').onclick = function(){ if (!historial.length) return; estado = historial.pop(); dibujar(); aviso('Deshicieron el último paso.'); };
   document.getElementById('desplegar').onclick = function(){ historial.push(estado); estado = E.desplegar(estado); dibujar(); aviso('Desplegaron la hoja. Observen las marcas: ¿qué figuras quedaron dibujadas?'); };
