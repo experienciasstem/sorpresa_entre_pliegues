@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisamos nuestro diseño · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--amarillo:#FFCC00;--azul:#153244;--agua:#8DE2D6;--agua2:#79C7C3;--gris:#e9edf1;--ok:#2e8b57;--no:#c0392b}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent}
+  body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
+  .app{max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 14px;min-height:54px}
+  .barra h1{margin:0;font-size:21px;font-weight:800}
+  .sits{display:flex;gap:6px}
+  .sits button{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+  .sits button[aria-current="step"]{background:var(--amarillo);color:var(--azul)}
+  .sits button.hecho::after{content:" ✓"}
+  .cuerpo{flex:1;display:grid;grid-template-columns:1fr 400px;grid-template-rows:minmax(0,1fr);min-height:0}
+  .escena{position:relative;background:#f7fafb;border-right:2px solid var(--gris);display:flex;align-items:center;justify-content:center;min-width:0}
+  .escena{flex-direction:column}.escena svg{width:100%;height:100%;max-height:380px}
+  .rot{position:absolute;top:8px;left:10px;font-size:15px;font-weight:700;background:#fff;border:1.5px solid var(--gris);border-radius:999px;padding:2px 10px}
+  .panel{padding:12px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+  .panel h2{margin:0;font-size:20px;font-weight:800}
+  .panel p{margin:0;font-size:16px;line-height:1.4}
+  .ops{display:flex;flex-direction:column;gap:6px}
+  .ops button{font:inherit;font-size:15px;text-align:left;line-height:1.3;border:2px solid #c9d3da;background:#fff;color:var(--azul);border-radius:12px;padding:7px 10px;cursor:pointer}
+  .ops button[aria-pressed="true"]{border-color:var(--azul);background:#eef0fa}
+  .ops button.ok{border-color:var(--ok);background:#e6f4ec}
+  .ops button.no{border-color:var(--no);background:#fbeaea}
+  .devol{position:absolute;left:12px;right:12px;bottom:10px;font-size:15px;line-height:1.4;border-radius:8px;padding:8px 10px;box-shadow:0 2px 8px rgba(21,50,68,.12)}
+  .devol:empty{display:none}
+  .devol.ok{background:#e6f4ec;border-left:4px solid var(--ok)}
+  .devol.no{background:#fbeaea;border-left:4px solid var(--no)}
+  .nav{display:flex;justify-content:space-between;gap:6px;margin-top:auto}
+  .btn{font:inherit;font-size:15px;font-weight:700;white-space:nowrap;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:10px;padding:8px 10px;cursor:pointer}
+  .btn.prim{background:var(--azul);color:#fff}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .final{grid-column:1/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+  .final h2{margin:0;font-size:26px}
+  .final p{margin:0;font-size:18px;max-width:620px;line-height:1.45}
+  button:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+  @media (max-width:760px){
+    .cuerpo{grid-template-columns:1fr;grid-template-rows:150px minmax(0,1fr)}
+    .escena{border-right:0;border-bottom:2px solid var(--gris)}
+    .panel{padding:6px 10px;gap:5px}.panel h2{font-size:17px}.panel p{font-size:14px}
+    .ops button{font-size:13px;padding:4px 8px}.devol{font-size:12px;padding:3px 6px;bottom:4px;left:4px;right:4px}
+    .barra h1{font-size:15px}.sits button{font-size:13px;padding:4px 8px}.btn{font-size:13px;padding:5px 8px}
+    .final{grid-column:1}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barra"><h1>Revisamos nuestro diseño</h1><div class="sits" id="sits" role="group" aria-label="Situaciones"></div></div>
+  <div class="cuerpo" id="cuerpo">
+    <div class="escena"><span class="rot" id="rot"></span><svg id="sv" viewBox="0 0 320 300" role="img"></svg><div class="devol" id="devol" aria-live="polite"></div></div>
+    <div class="panel">
+      <h2 id="tit"></h2>
+      <p id="txt"></p>
+      <p style="font-weight:700">¿Cómo lo resolverían?</p>
+      <div class="ops" id="ops" role="radiogroup" aria-label="Posibles soluciones"></div>
+      <div class="nav"><button class="btn" id="bAnt">← Anterior</button><button class="btn prim" id="bComp" disabled>Comprobar</button><button class="btn" id="bSig">Siguiente →</button></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);let sv=$('sv');
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e};
+  const C30=Math.cos(Math.PI/6);
+  const poly=(pts,fill,op,extra)=>el('polygon',Object.assign({points:pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '),fill,'fill-opacity':op==null?1:op,stroke:'#153244','stroke-width':1.6,'stroke-linejoin':'round'},extra||{}));
+  const txt=(x,y,t,col,size,anchor)=>{const e=el('text',{x,y,'text-anchor':anchor||'middle','font-size':size||14,'font-weight':800,fill:col||'#153244','font-family':'Archivo, Arial, sans-serif'});e.textContent=t;return e};
+  // caja en perspectiva: s lado, hs altura de cada pared [atrás x0, atrás y0, adelante x=s, adelante y=s]
+  function caja(cx,cy,k,s,hs,col,opF,tilt){
+    const pr=(x,y,z)=>[cx+(x-y)*C30*k,cy+(x+y)*.5*k-z*k];const T=(x,y,z)=>pr(x-s/2,y-s/2,z);
+    const P=(a)=>a.map(p=>T(...p));const t=tilt||0;
+    poly(P([[0,0,0],[s,0,0],[s+t,0,hs[1]],[t,0,hs[1]]]),'#e0b400');
+    poly(P([[0,0,0],[0,s,0],[0,s,hs[0]],[0,0,hs[0]]]),'#d6aa00');
+    poly(P([[0,0,0],[s,0,0],[s,s,0],[0,s,0]]),col.A);
+    poly(P([[s,0,0],[s,s,0],[s+t,s,hs[2]],[s+t,0,hs[2]]]),col.A,opF);
+    poly(P([[0,s,0],[s,s,0],[s+t,s,hs[3]],[t,s,hs[3]]]),col.B,opF);
+    return T;
+  }
+  const AM={A:'#FFCC00',B:'#ffe066'},LI={A:'#b9aef0',B:'#d7cff7'};
+  function tapa(cx,cy,k,s,h,z0,op){const pr=(x,y,z)=>[cx+(x-y)*C30*k,cy+(x+y)*.5*k-z*k];const T=(x,y,z)=>pr(x-s/2,y-s/2,z);const P=a=>a.map(p=>T(...p));
+    const zt=z0+h;poly(P([[0,0,zt],[s,0,zt],[s,s,zt],[0,s,zt]]),LI.A,op);poly(P([[s,0,z0],[s,s,z0],[s,s,zt],[s,0,zt]]),LI.A,op);poly(P([[0,s,z0],[s,s,z0],[s,s,zt],[0,s,zt]]),LI.B,op)}
+
+  const SITS=[
+    {nombre:'Paredes desalineadas',
+     txt:'Al levantar las paredes, la caja quedó torcida: una pared es más baja que las otras y no se mantiene derecha.',
+     ops:[
+       {t:'Desplegar la caja y revisar los primeros pliegues: los bordes tienen que llegar justo al centro. Después, volver a marcarlos con precisión.',ok:true,
+        d:'¡Muy bien! Cuando un borde no llega justo al centro, las paredes quedan de distinto alto. Revisar y repasar los pliegues desde el principio corrige el problema.'},
+       {t:'Sostener la pared baja con cinta adhesiva para que quede derecha.',ok:false,
+        d:'La caja se arma solo con pliegues, sin pegamento ni cinta. Además, la cinta no corrige el pliegue que quedó mal marcado.'},
+       {t:'Empezar de nuevo con una hoja más grande.',ok:false,
+        d:'Con una hoja más grande la caja cambia de tamaño, pero si los pliegues vuelven a quedar imprecisos, las paredes van a seguir desparejas.'}],
+     antes(){caja(160,180,26,4,[1.2,2,2,1.2],AM,.85,.5);txt(160,285,'Una pared quedó más baja y torcida',null,13)},
+     despues(){caja(160,180,26,4,[2,2,2,2],AM,.85,0);txt(160,285,'Pliegues precisos: paredes parejas','#2e8b57',13)}},
+    {nombre:'Tapa que no encaja',
+     txt:'La tapa se plegó con una hoja del mismo tamaño que la de la caja. Al intentar colocarla, no entra.',
+     ops:[
+       {t:'Plegar una tapa nueva con una hoja cuadrada un poco más grande que la de la caja.',ok:true,
+        d:'¡Exacto! Para que la tapa cubra la caja, sus paredes tienen que quedar por fuera. Por eso se pliega con una hoja ligeramente más grande.'},
+       {t:'Usar una hoja del mismo tamaño y apretar más fuerte al colocarla.',ok:false,
+        d:'Si la tapa tiene el mismo tamaño que la caja, apretar solo aplasta las paredes. La tapa necesita ser un poco más grande.'},
+       {t:'Plegar la tapa con una hoja mucho más grande que la de la caja.',ok:false,
+        d:'Con una hoja mucho más grande, la tapa entra pero queda demasiado suelta y se cae. Conviene que sea apenas más grande.'}],
+     antes(){caja(160,200,30,3.6,[1.6,1.6,1.6,1.6],AM,.9);tapa(160,200,30,3.6,1.3,3.1,.95);txt(160,288,'La tapa es del mismo tamaño: no entra',null,13)},
+     despues(){caja(160,200,30,3.6,[1.6,1.6,1.6,1.6],AM,.9);tapa(160,200,30,3.85,1.3,.5,.9);txt(160,288,'Un poco más grande: cierra justo','#2e8b57',13)}},
+    {nombre:'Tarjeta que sobresale',
+     txt:'La tarjeta es más larga que el lado de la base de la caja. Una parte queda afuera y la tapa no cierra.',
+     ops:[
+       {t:'Plegar la tarjeta (por la mitad o en cuatro) hasta que sus lados sean más cortos que el lado de la base.',ok:true,
+        d:'¡Bien pensado! Al plegarla, la tarjeta cambia de medidas. Hay que comprobar que sus dos lados queden más cortos que el lado de la base.'},
+       {t:'Doblar solo la punta que sobresale.',ok:false,
+        d:'Si se dobla solo una punta, la tarjeta queda arrugada, puede dañarse y es difícil volver a abrirla para leer el deseo.'},
+       {t:'Dejarla como está y apoyar la tapa encima.',ok:false,
+        d:'Si la tarjeta sobresale, la tapa no puede cerrar. Hay que cambiar las medidas de la tarjeta plegándola.'}],
+     antes(){const x=110,y=80,s=130;el('rect',{x,y,width:s,height:s,fill:'#FFCC00',stroke:'#153244','stroke-width':3});el('rect',{x:x+15,y:y+25,width:170,height:80,fill:'#fff',stroke:'#596cca','stroke-width':2.5,'fill-opacity':.92});el('rect',{x:x+s,y:y+25,width:55,height:80,fill:'#f6b6a8','fill-opacity':.8});txt(160,y+s+40,'Base vista desde arriba: la tarjeta sobresale',null,13)},
+     despues(){const x=110,y=80,s=130;el('rect',{x,y,width:s,height:s,fill:'#FFCC00',stroke:'#153244','stroke-width':3});el('rect',{x:x+20,y:y+25,width:85,height:80,fill:'#fff',stroke:'#596cca','stroke-width':2.5});el('line',{x1:x+20,y1:y+65,x2:x+105,y2:y+65,stroke:'#596cca','stroke-width':1.5,'stroke-dasharray':'5 4'});txt(160,y+s+40,'Plegada: entra en la base','#2e8b57',13)}}
+  ];
+  const st=SITS.map(()=>({sel:-1,comp:false}));let i=0,enFinal=false,bak='';
+
+  function sits(){const c=$('sits');c.innerHTML='';SITS.forEach((s,k)=>{const b=document.createElement('button');b.textContent='Situación '+(k+1);b.setAttribute('aria-label','Situación '+(k+1)+': '+s.nombre);if(k===i)b.setAttribute('aria-current','step');if(st[k].comp&&SITS[k].ops[st[k].sel].ok)b.classList.add('hecho');b.onclick=()=>{if(enFinal)volver();i=k;mostrar()};c.appendChild(b)})}
+  function mostrar(){sv=$('sv');const s=SITS[i],e=st[i];sits();
+    $('tit').textContent=s.nombre;$('txt').textContent=s.txt;$('rot').textContent=e.comp&&s.ops[e.sel].ok?'Después':'Antes';
+    sv.innerHTML='';(e.comp&&s.ops[e.sel].ok?s.despues:s.antes)();sv.setAttribute('aria-label',s.nombre);
+    const o=$('ops');o.innerHTML='';s.ops.forEach((op,k)=>{const b=document.createElement('button');b.setAttribute('role','radio');b.setAttribute('aria-checked',k===e.sel);b.setAttribute('aria-pressed',k===e.sel);b.textContent=op.t;
+      if(e.comp&&k===e.sel)b.className=op.ok?'ok':'no';b.onclick=()=>{e.sel=k;e.comp=false;mostrar()};o.appendChild(b)});
+    const d=$('devol');d.className='devol';d.textContent='';if(e.comp){const op=s.ops[e.sel];d.classList.add(op.ok?'ok':'no');d.textContent=op.d+(op.ok?'':' Prueben con otra opción.')}
+    $('bComp').disabled=e.sel<0||e.comp;$('bAnt').disabled=i===0;$('bSig').textContent=i===SITS.length-1?'Ver resultado →':'Siguiente →'}
+  $('bComp').onclick=()=>{st[i].comp=true;mostrar()};
+  $('bAnt').onclick=()=>{if(i>0){i--;mostrar()}};
+  $('bSig').onclick=()=>{if(i<SITS.length-1){i++;mostrar()}else final()};
+  function volver(){$('cuerpo').innerHTML=bak;enFinal=false;rebind()}
+  function final(){const n=st.filter((e,k)=>e.comp&&SITS[k].ops[e.sel].ok).length;const c=$('cuerpo');bak=c.innerHTML;enFinal=true;
+    c.innerHTML='<div class="final"><h2>Resolvieron '+n+' de '+SITS.length+' situaciones</h2><p>'+(n===SITS.length?'¡Muy bien! Ahora comparen estas situaciones con lo que les pasó al construir su propia caja.':'Vuelvan a las situaciones que faltan, prueben otra opción y lean las devoluciones.')+'</p><button class="btn prim" id="bVolver">Volver a las situaciones</button></div>';
+    $('bVolver').onclick=()=>{volver();i=0;mostrar()};$('bVolver').focus()}
+  function rebind(){$('bComp').onclick=()=>{st[i].comp=true;mostrar()};$('bAnt').onclick=()=>{if(i>0){i--;mostrar()}};$('bSig').onclick=()=>{if(i<SITS.length-1){i++;mostrar()}else final()}}
+  mostrar();
+})();
+</script>
+</body>
+</html>
