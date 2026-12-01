@@ -34,7 +34,7 @@
   .btn{font:inherit;font-size:16px;font-weight:700;border-radius:10px;padding:8px 10px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul)}
   .btn.prim{background:var(--azul);color:#fff}
   .btn.amar{background:var(--amarillo);border-color:var(--amarillo)}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn:disabled,.pl:disabled{opacity:.4;cursor:not-allowed}
   .msj{font-size:17px;line-height:1.35;background:#eefaf8;border-left:5px solid var(--agua2);border-radius:8px;padding:8px 10px;min-height:52px}
   .msj.aviso{background:#fff5cc;border-left-color:var(--amarillo)}
   .msj.ok{background:#e3f7f3;border-left-color:#2a9d8f}
@@ -409,7 +409,7 @@ var Pliegue = (function () {
     if (estado.plana) s += E.svgMarcas(estado, escala, off);
     s += '<g id="resalte" pointer-events="none"></g>';
     lienzo.innerHTML = s;
-    var hayToque = !estado.plana && estado.capas.some(function (c) { return c.h && c.h.length; });
+    var hayToque = !estado.plana && !E.hayGrillaMasu(estado.marcas) && estado.capas.some(function (c) { return c.h && c.h.length; });
     var tq = document.getElementById('toque'); if (tq) tq.classList.toggle('oculto', !hayToque || document.getElementById('lienzo').classList.contains('oculto'));
     var capas = estado.capas.length;
     var pasos = estado.pasos || 0;
@@ -418,6 +418,11 @@ var Pliegue = (function () {
     document.getElementById('deshacer').disabled = historial.length === 0;
     document.getElementById('desplegar').disabled = estado.plana;
     document.getElementById('girar').disabled = estado.plana;
+    /* Freno: con la grilla marcada no se puede seguir plegando ni girando (solo Desplegar, Deshacer u Hoja nueva). */
+    var frenado = E.hayGrillaMasu(estado.marcas);
+    Array.prototype.forEach.call(document.querySelectorAll('button.pl'), function(b){ b.disabled = frenado; });
+    if (frenado) document.getElementById('girar').disabled = true;
+    lienzo.classList.toggle('frenado', frenado);
   }
   function aviso(t, tipo){ msj.textContent = t; msj.className = 'msj' + (tipo ? ' ' + tipo : ''); }
   /* Avisos del recorrido del video: grilla marcada (3:54) y último paso que se puede hacer en plano (4:45). */
@@ -470,6 +475,7 @@ var Pliegue = (function () {
   function puntoHoja(ev){ var r = lienzo.getBoundingClientRect(); return [((ev.clientX - r.left) * 340 / r.width - off) / escala, ((ev.clientY - r.top) * 340 / r.height - off) / escala]; }
   lienzo.addEventListener('mousemove', function (ev) {
     var g = document.getElementById('resalte'); if (!g) return;
+    if (E.hayGrillaMasu(estado.marcas)) { g.innerHTML = ''; lienzo.style.cursor = 'default'; return; }
     var k = E.solapaEn(estado, puntoHoja(ev));
     lienzo.style.cursor = k >= 0 ? 'pointer' : 'default';
     if (k < 0) { g.innerHTML = ''; return; }
@@ -480,6 +486,7 @@ var Pliegue = (function () {
   lienzo.addEventListener('mouseleave', function () { var g = document.getElementById('resalte'); if (g) g.innerHTML = ''; });
   lienzo.addEventListener('click', function (ev) {
     if (estado.plana) return;
+    if (E.hayGrillaMasu(estado.marcas)) { avisoGrilla(); return; }
     var r = lienzo.getBoundingClientRect(), x = (ev.clientX - r.left) * 340 / r.width, y = (ev.clientY - r.top) * 340 / r.height;
     var res = E.desplegarSolapa(estado, [(x - off) / escala, (y - off) / escala]);
     if (res.error === 'base' || res.error === 'fuera') { aviso('Toquen una parte que esté doblada para desplegar solo ese pliegue.', 'aviso'); return; }
