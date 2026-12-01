@@ -45,6 +45,21 @@
   .final h2{margin:0;font-size:28px}
   .final p{margin:0;font-size:19px;max-width:560px;line-height:1.4}
   .oculto{display:none!important}
+  .completar{display:flex;gap:16px;align-items:center}
+  .completar .fig{flex:none;border:3px solid var(--ok);border-radius:16px;background:#e7f5ef;padding:4px}
+  .completar .col{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .frase{margin:0;font-size:19px;line-height:1.5;font-weight:600}
+  .hueco{display:inline-block;min-width:120px;border-bottom:3px solid var(--azul);text-align:center;font-weight:800;padding:0 6px;color:var(--azul)}
+  .hueco.vacio{color:#9aabb5}
+  .hueco.bien{border-color:var(--ok);color:var(--ok)} .hueco.mal{border-color:var(--no);color:var(--no)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chips span{font-size:14px;font-weight:700;width:62px;color:#3d5563}
+  .chip{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--agua2);background:#fff;color:var(--azul);border-radius:999px;padding:4px 11px;cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--agua);border-color:var(--azul)}
+  .chip:disabled{cursor:default;opacity:.6}
+  .chip{touch-action:none;user-select:none}
+  .fantasma{position:fixed;z-index:50;pointer-events:none;opacity:.9;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+  .hueco.sobre{background:#fff5cc}
   @media (max-width:760px){
     .cuerpo{grid-template-columns:1fr;grid-template-rows:170px 1fr}
     .pregunta{border-right:0;border-bottom:2px solid var(--gris);flex-direction:row}
@@ -72,7 +87,16 @@
     <div class="derecha">
       <h2 id="titulo">¿Qué forma quedará? Anticipen y elijan una opción.</h2>
       <div class="opciones" id="opciones"></div>
-      <p class="nota">En las opciones, el verde agua muestra el dorso del papel.</p>
+      <p class="nota" id="nota">En las opciones, el verde agua muestra el dorso del papel.</p>
+      <div class="completar oculto" id="completar">
+        <div class="fig" id="figElegida"></div>
+        <div class="col">
+          <p class="frase" id="frase"></p>
+          <div class="chips" role="group" aria-label="Elijan la figura"><span>Figura:</span><span id="chipsFig" style="display:contents"></span></div>
+          <div class="chips" role="group" aria-label="Elijan la fracción"><span>Fracción:</span><span id="chipsFr" style="display:contents"></span></div>
+          <div><button class="btn prim" id="comprobar">Comprobar</button></div>
+        </div>
+      </div>
       <div class="devolucion" id="devolucion" aria-live="polite">Observen qué parte del papel se mueve y hacia dónde.</div>
       <div class="nav">
         <button class="btn" id="anterior">← Anterior</button>
@@ -82,8 +106,8 @@
     </div>
   </div>
   <div class="final oculto" id="final">
-    <h2>¡Revisaron las seis situaciones!</h2>
-    <p>Cada pliegue cambió la forma del papel. Vuelvan a mirar las situaciones que les costaron más y conversen: ¿qué tuvieron en cuenta para anticipar?</p>
+    <h2>¡Completaron las seis situaciones!</h2>
+    <p>Cada pliegue cambió la forma del papel y la fracción de la hoja que ocupa. ¿Encontraron figuras distintas que ocupan la misma fracción? Vuelvan a mirar las situaciones que les costaron más y conversen: ¿qué tuvieron en cuenta para anticipar?</p>
     <div style="display:flex;gap:10px"><button class="btn" id="revisar">Revisar las situaciones</button><button class="btn prim" id="otraVez">Empezar otra vez</button></div>
   </div>
 </div>
@@ -269,22 +293,63 @@ var Pliegue = (function () {
   var E = Pliegue;
   var SITUACIONES = [
     { inicio: [], pliegue: 'mitadV', opciones: [['mitadV'], ['diagB'], ['mitadV','mitadH']],
+      inicioFrase:'Al doblar por la mitad, el cuadrado se transforma en', fig:'un rectángulo', fr:'la mitad',
       explica: 'Al doblar por la mitad, el cuadrado se transforma en un rectángulo: queda la mitad de ancho y con dos capas de papel.' },
     { inicio: [], pliegue: 'diagB', opciones: [['diagB'], ['mitadH'], ['esqID']],
+      inicioFrase:'Al doblar por la diagonal, el cuadrado se transforma en', fig:'un triángulo', fr:'la mitad',
       explica: 'Al doblar por la diagonal, el cuadrado se transforma en un triángulo.' },
     { inicio: [], pliegue: 'esqSI', opciones: [['esqSI'], ['diagA'], ['bordeI']],
+      inicioFrase:'Al llevar una esquina al centro, el cuadrado se transforma en', fig:'una figura de cinco lados', fr:'siete octavos',
       explica: 'Al llevar una esquina al centro, el cuadrado pierde un vértice y aparece un lado nuevo: queda una figura de cinco lados.' },
     { inicio: ['esqSI','esqSD','esqII'], pliegue: 'esqID', opciones: [['esqSI','esqSD','esqII','esqID'], ['esqSI','esqSD','esqII'], ['diagB']],
+      inicioFrase:'Al llevar las cuatro esquinas al centro, el cuadrado se transforma en', fig:'un cuadrado', fr:'la mitad',
       explica: 'Con las cuatro esquinas en el centro se forma un cuadrado más chico, girado respecto de la hoja original.' },
     { inicio: ['mitadV'], pliegue: 'mitadH', opciones: [['mitadV','mitadH'], ['mitadV','bordeI'], ['mitadV','diagA']],
+      inicioFrase:'Al doblar por la mitad dos veces, el cuadrado se transforma en', fig:'un cuadrado', fr:'un cuarto',
       explica: 'Al doblar por la mitad y otra vez por la mitad, se forma un cuadrado más chico con cuatro capas de papel.' },
     { inicio: [], pliegue: 'bordeI', opciones: [['bordeI'], ['mitadV'], ['bordeI','bordeD']],
+      inicioFrase:'Al llevar un borde al centro, el cuadrado se transforma en', fig:'un rectángulo', fr:'tres cuartos',
       explica: 'Al llevar un borde al centro, se forma un rectángulo que ocupa tres cuartos del ancho de la hoja. Una parte queda con dos capas de papel.' }
   ];
   function desde(seq){ var e = E.nuevaHoja(); seq.forEach(function(id){ e = E.plegar(e, id) || e; }); return e; }
   // orden fijo de opciones mezclado una sola vez
   var orden = SITUACIONES.map(function(s, i){ var o = [0,1,2]; var rot = [1,2,0,2,0,1][i]; return o.map(function(k){ return (k + rot) % 3; }); });
   var actual = 0, resueltas = SITUACIONES.map(function(){ return false; }), errores = SITUACIONES.map(function(){ return []; });
+  var FIGS = ['un rectángulo','un triángulo','un cuadrado','una figura de cinco lados'], FRS = ['la mitad','un cuarto','tres cuartos','siete octavos'];
+  var completas = SITUACIONES.map(function(){ return false; }), selec = SITUACIONES.map(function(){ return {fig:null, fr:null}; });
+  function hueco(v, estado, tipo){ return '<span data-tipo="' + tipo + '" class="hueco' + (v ? (estado ? ' ' + estado : '') : ' vacio') + '">' + (v || '¿…?') + '</span>'; }
+  function pintarCompletar(estadoFig, estadoFr){
+    var s = SITUACIONES[actual], sel = selec[actual], fin = completas[actual];
+    document.getElementById('figElegida').innerHTML = figura(s.opciones[0], 118);
+    document.getElementById('frase').innerHTML = s.inicioFrase + ' ' + hueco(sel.fig, fin ? 'bien' : estadoFig, 'fig') + ' que ocupa ' + hueco(sel.fr, fin ? 'bien' : estadoFr, 'fr') + ' de la hoja.';
+    [['chipsFig', FIGS, 'fig'], ['chipsFr', FRS, 'fr']].forEach(function(g){
+      var c = document.getElementById(g[0]); c.innerHTML = '';
+      g[1].forEach(function(v){
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = v;
+        b.setAttribute('aria-pressed', String(sel[g[2]] === v)); b.disabled = fin;
+        var poner = function(){ sel[g[2]] = v; pintarCompletar(); dev.className = 'devolucion bien'; dev.innerHTML = '<strong>✓ ¡Bien anticipado!</strong>Cuando la frase esté completa, toquen “Comprobar”.'; };
+        b.onclick = function(){ if (!b._arrastrado) poner(); b._arrastrado = false; };
+        b.addEventListener('pointerdown', function(ev){
+          if (b.disabled) return;
+          var x0 = ev.clientX, y0 = ev.clientY, gh = null, sobre = null;
+          function mover(e){
+            if (!gh && Math.hypot(e.clientX - x0, e.clientY - y0) < 8) return;
+            if (!gh){ gh = b.cloneNode(true); gh.classList.add('fantasma'); document.body.appendChild(gh); b._arrastrado = true; }
+            gh.style.left = e.clientX + 'px'; gh.style.top = e.clientY + 'px';
+            var t = document.elementFromPoint(e.clientX, e.clientY); t = t && t.closest ? t.closest('.hueco[data-tipo="' + g[2] + '"]') : null;
+            if (sobre && sobre !== t) sobre.classList.remove('sobre'); sobre = t; if (t) t.classList.add('sobre');
+          }
+          function soltar(){
+            document.removeEventListener('pointermove', mover); document.removeEventListener('pointerup', soltar); document.removeEventListener('pointercancel', soltar);
+            if (gh){ gh.remove(); if (sobre) poner(); setTimeout(function(){ b._arrastrado = false; }, 0); }
+          }
+          document.addEventListener('pointermove', mover); document.addEventListener('pointerup', soltar); document.addEventListener('pointercancel', soltar);
+        });
+        c.appendChild(b);
+      });
+    });
+    document.getElementById('comprobar').disabled = fin || !sel.fig || !sel.fr;
+  }
   var hoja = document.getElementById('hoja'), opc = document.getElementById('opciones'), dev = document.getElementById('devolucion');
 
   function dibujarPregunta(s){
@@ -331,33 +396,47 @@ var Pliegue = (function () {
       b.onclick = function(){ elegir(k, b); };
       opc.appendChild(b);
     });
-    if (resueltas[actual]){ dev.className = 'devolucion bien'; dev.innerHTML = '<strong>✓ ¡Bien anticipado!</strong>' + s.explica; }
+    var r = resueltas[actual];
+    opc.classList.toggle('oculto', r); document.getElementById('nota').classList.toggle('oculto', r); document.getElementById('completar').classList.toggle('oculto', !r);
+    document.getElementById('titulo').textContent = r ? 'Completen la frase.' : '¿Qué forma quedará? Anticipen y elijan una opción.';
+    if (r) pintarCompletar();
+    if (completas[actual]){ dev.className = 'devolucion bien'; dev.innerHTML = '<strong>✓ ¡Exacto!</strong>' + s.explica; }
+    else if (r){ dev.className = 'devolucion bien'; dev.innerHTML = '<strong>✓ ¡Bien anticipado!</strong>Ahora completen la frase: toquen o arrastren la figura y la fracción de la hoja que ocupa.'; }
     else { dev.className = 'devolucion'; dev.textContent = 'Observen qué parte del papel se mueve y hacia dónde. Después elijan la forma que creen que quedará.'; }
     document.getElementById('contador').textContent = 'Situación ' + (actual + 1) + ' de ' + SITUACIONES.length;
     document.getElementById('anterior').disabled = actual === 0;
+    document.getElementById('siguiente').disabled = !completas[actual];
     document.getElementById('siguiente').textContent = actual === SITUACIONES.length - 1 ? 'Terminar' : 'Siguiente →';
     var p = document.getElementById('puntos'); p.innerHTML = '';
-    SITUACIONES.forEach(function(_, i){ var d = document.createElement('i'); if (resueltas[i]) d.className = 'hecho'; if (i === actual) d.className = 'actual'; p.appendChild(d); });
+    SITUACIONES.forEach(function(_, i){ var d = document.createElement('i'); if (completas[i]) d.className = 'hecho'; if (i === actual) d.className = 'actual'; p.appendChild(d); });
     var t = document.createElement('span'); t.textContent = ' ' + (actual + 1) + '/' + SITUACIONES.length; p.appendChild(t);
   }
   function elegir(k, b){
     var s = SITUACIONES[actual];
     if (k === 0){
       resueltas[actual] = true; pintar();
-      var bien = opc.querySelector('.bien'); if (bien) bien.focus();
+      var ch = document.querySelector('#chipsFig .chip'); if (ch) ch.focus();
     } else {
       errores[actual].push(k); b.classList.add('mal'); b.disabled = true; b.querySelector('.marca').textContent = '✗';
       dev.className = 'devolucion mal';
       dev.innerHTML = '<strong>Todavía no.</strong>Miren otra vez la parte amarilla: ¿hacia dónde se mueve y dónde queda después de doblarla? Vuelvan a intentarlo.';
     }
   }
+  document.getElementById('comprobar').onclick = function(){
+    var s = SITUACIONES[actual], sel = selec[actual], okF = sel.fig === s.fig, okR = sel.fr === s.fr;
+    if (okF && okR){ completas[actual] = true; pintar(); document.getElementById('siguiente').focus(); return; }
+    pintarCompletar(okF ? 'bien' : 'mal', okR ? 'bien' : 'mal');
+    dev.className = 'devolucion mal';
+    dev.innerHTML = '<strong>Revisen ' + (!okF && !okR ? 'la figura y la fracción' : (!okF ? 'la figura' : 'la fracción')) + '.</strong>' +
+      (!okF ? 'Cuenten los lados de la forma que quedó. ' : '') + (!okR ? 'Comparen la forma con la hoja entera (la línea punteada): ¿qué parte de la hoja ocupa?' : '');
+  };
   document.getElementById('anterior').onclick = function(){ if (actual > 0){ actual--; pintar(); } };
   document.getElementById('siguiente').onclick = function(){
     if (actual < SITUACIONES.length - 1){ actual++; pintar(); }
     else { document.getElementById('cuerpo').classList.add('oculto'); document.getElementById('final').classList.remove('oculto'); document.getElementById('revisar').focus(); }
   };
   document.getElementById('revisar').onclick = function(){ actual = 0; pintar(); };
-  document.getElementById('otraVez').onclick = function(){ actual = 0; resueltas = resueltas.map(function(){ return false; }); errores = errores.map(function(){ return []; }); pintar(); };
+  document.getElementById('otraVez').onclick = function(){ actual = 0; resueltas = resueltas.map(function(){ return false; }); errores = errores.map(function(){ return []; }); completas = completas.map(function(){ return false; }); selec = selec.map(function(){ return {fig:null, fr:null}; }); pintar(); };
   pintar();
 })();
 </script>
