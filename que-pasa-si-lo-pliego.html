@@ -42,6 +42,14 @@
   .mini:hover{border-color:var(--agua2)}
   button:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
   .oculto{display:none!important}
+  .reto{display:flex;align-items:center;gap:8px;background:#fff8d6;border:2px solid var(--amarillo);border-radius:12px;padding:6px 8px}
+  .reto .num{font-size:14px;font-weight:800;background:var(--azul);color:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .reto .meta{flex:1;font-size:19px;font-weight:800;line-height:1.2}
+  .reto .nav{width:34px;height:34px;border-radius:999px;border:2px solid var(--azul);background:#fff;color:var(--azul);font-size:18px;font-weight:800;cursor:pointer;padding:0}
+  .reto .nav:disabled{opacity:.3;cursor:not-allowed}
+  .reto.logrado{background:#e3f7f3;border-color:var(--agua2)}
+  .msj b{font-weight:800}
+  .msj.ok{background:#e3f7f3;border-left-color:#2a9d8f}
   /* vista 3D */
   .escena{width:340px;height:340px;perspective:900px;display:flex;align-items:center;justify-content:center}
   .hoja3d{position:relative;width:240px;height:240px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-32deg);transition:transform .6s}
@@ -77,7 +85,7 @@
   <div class="barra">
     <h1>¿Qué pasa si lo pliego?</h1>
     <div class="modos" role="tablist" aria-label="Modo del simulador">
-      <button role="tab" id="tab-plegar" aria-selected="true" aria-controls="panel-plegar">Plegar</button>
+      <button role="tab" id="tab-plegar" aria-selected="true" aria-controls="panel-plegar">Retos de pliegues</button>
       <button role="tab" id="tab-base" aria-selected="false" aria-controls="panel-base">Base y paredes</button>
     </div>
   </div>
@@ -97,7 +105,12 @@
     </div>
 
     <div class="panel" id="panel-plegar" role="tabpanel" aria-labelledby="tab-plegar">
-      <h2>Elijan un pliegue</h2>
+      <div class="reto" id="retoBox">
+        <button class="nav" id="retoAnt" aria-label="Reto anterior">‹</button>
+        <span class="num" id="retoNum">Reto 1 de 5</span>
+        <span class="meta" id="retoMeta" aria-live="polite"></span>
+        <button class="nav" id="retoSig" aria-label="Reto siguiente">›</button>
+      </div>
       <div class="grupo"><span>Mitades y diagonales</span><div id="g1" style="display:flex;gap:6px"></div></div>
       <div class="grupo"><span>Esquinas al centro</span><div id="g2" style="display:flex;gap:6px"></div></div>
       <div class="grupo"><span>Bordes al centro</span><div id="g3" style="display:flex;gap:6px"></div></div>
@@ -105,9 +118,9 @@
         <button class="btn" id="deshacer" disabled>↶ Deshacer</button>
         <button class="btn prim" id="desplegar" disabled>Desplegar</button>
         <button class="btn" id="reiniciar">Hoja nueva</button>
+        <button class="btn amar" id="pista">💡 Pista</button>
       </div>
-      <div class="msj" id="msj" aria-live="polite">Toquen un pliegue para ver cómo cambia la hoja. La parte amarilla del botón es la que se dobla.</div>
-      <div class="pruebas"><button class="btn amar" id="guardar">Guardar prueba</button><span>Mis pruebas:</span><div id="pruebas" style="display:flex;gap:6px"></div></div>
+      <div class="msj" id="msj" aria-live="polite"></div>
     </div>
 
     <div class="panel oculto" id="panel-base" role="tabpanel" aria-labelledby="tab-base">
@@ -311,7 +324,48 @@ var Pliegue = (function () {
       document.getElementById(g).appendChild(b);
     });
   });
-  function cantidadPliegues(){ return estado.marcas.length; }
+  /* ---- Lectura matemática de la forma: figura y parte de la hoja que ocupa ---- */
+  function dentro(pt, poly){ var c=false; for(var i=0,j=poly.length-1;i<poly.length;j=i++){ var a=poly[i],b=poly[j]; if(((a[1]>pt[1])!==(b[1]>pt[1])) && (pt[0] < (b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])) c=!c; } return c; }
+  function areaForma(e){ var N=160, n=0; for(var i=0;i<N;i++) for(var j=0;j<N;j++){ var p=[(i+.5)/N,(j+.5)/N]; if(e.capas.some(function(c){return dentro(p,c.poly);})) n++; } return n/(N*N); }
+  function casco(pts){ pts=pts.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}); var cr=function(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);}; var lo=[],up=[];
+    pts.forEach(function(p){ while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=1e-9) lo.pop(); lo.push(p); });
+    pts.slice().reverse().forEach(function(p){ while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=1e-9) up.pop(); up.push(p); });
+    return lo.slice(0,-1).concat(up.slice(0,-1)); }
+  function areaPoly(P){ var s=0; for(var i=0;i<P.length;i++){var A=P[i],B=P[(i+1)%P.length]; s+=A[0]*B[1]-B[0]*A[1];} return Math.abs(s)/2; }
+  function leer(e){
+    var pts=[], vis={}; e.capas.forEach(function(c){ c.poly.forEach(function(q){ var r=[Math.round(q[0]*1e6)/1e6+0, Math.round(q[1]*1e6)/1e6+0], k=r.join(); if(!vis[k]){ vis[k]=1; pts.push(r); } }); });
+    var H=casco(pts), A=areaForma(e), convexa=Math.abs(areaPoly(H)-A)<0.01, nombre='una figura de varios lados', tipo='otra';
+    if (convexa){
+      var k=H.length;
+      if (k===3){ nombre='un triángulo'; tipo='triangulo'; }
+      else if (k===4){
+        var L=[],rect=true; for(var i=0;i<4;i++){ var P=H[i],Q=H[(i+1)%4],R=H[(i+2)%4]; L.push(Math.hypot(Q[0]-P[0],Q[1]-P[1])); if(Math.abs((Q[0]-P[0])*(R[0]-Q[0])+(Q[1]-P[1])*(R[1]-Q[1]))>1e-6) rect=false; }
+        if (rect && Math.abs(L[0]-L[1])<1e-6){ nombre='un cuadrado'; tipo='cuadrado'; } else if (rect){ nombre='un rectángulo'; tipo='rectangulo'; } else { nombre='un cuadrilátero'; tipo='cuadrilatero'; }
+      } else nombre='una figura de '+k+' lados';
+    }
+    var fr=[[1,'toda la hoja'],[.5,'la mitad de la hoja'],[.25,'un cuarto de la hoja'],[.125,'un octavo de la hoja'],[.75,'tres cuartos de la hoja'],[.375,'tres octavos de la hoja'],[.0625,'un dieciseisavo de la hoja'],[.875,'siete octavos de la hoja'],[.625,'cinco octavos de la hoja']];
+    var parte=null; fr.forEach(function(f){ if(Math.abs(A-f[0])<0.006) parte=f[1]; });
+    return { nombre:nombre, tipo:tipo, area:A, parte:parte };
+  }
+  var RETOS = [
+    { meta:'Plieguen la hoja para obtener un rectángulo.', pista:'Prueben doblar la hoja por la mitad, uniendo dos bordes.', ok:function(l,e){ return !e.plana && l.tipo==='rectangulo'; } },
+    { meta:'Ahora, obtengan un triángulo.', pista:'Prueben doblar por una diagonal: de una esquina a la esquina opuesta.', ok:function(l,e){ return !e.plana && l.tipo==='triangulo'; } },
+    { meta:'Obtengan un cuadrado más chico que la hoja.', pista:'Se puede lograr con dos pliegues por la mitad, uno en cada dirección.', ok:function(l,e){ return !e.plana && l.tipo==='cuadrado' && l.area<0.99; } },
+    { meta:'Obtengan un cuadrado que ocupe la mitad de la hoja.', pista:'Lleven las cuatro esquinas al centro, una por una.', ok:function(l,e){ return !e.plana && l.tipo==='cuadrado' && Math.abs(l.area-.5)<0.006; } },
+    { meta:'Marquen un cuadrado en el centro de la hoja y desplieguen para verlo.', pista:'Lleven los cuatro bordes al centro, uno por uno. Después toquen “Desplegar”.', ok:function(l,e){ return e.plana && E.hayBase(e.marcas); } }
+  ];
+  var reto = 0, logrado = [false,false,false,false,false];
+  function mostrarReto(){
+    document.getElementById('retoNum').textContent = 'Reto ' + (reto+1) + ' de ' + RETOS.length;
+    document.getElementById('retoMeta').textContent = RETOS[reto].meta;
+    document.getElementById('retoAnt').disabled = reto===0;
+    document.getElementById('retoSig').disabled = reto===RETOS.length-1;
+    document.getElementById('retoBox').classList.toggle('logrado', logrado[reto]);
+  }
+  function irReto(i){ reto=i; historial=[]; estado=E.nuevaHoja(); mostrarReto(); dibujar(); aviso('Hoja nueva. Elijan un pliegue: la parte amarilla del botón es la que se dobla.'); }
+  document.getElementById('retoAnt').onclick=function(){ if(reto>0) irReto(reto-1); };
+  document.getElementById('retoSig').onclick=function(){ if(reto<RETOS.length-1) irReto(reto+1); };
+  document.getElementById('pista').onclick=function(){ aviso('💡 ' + RETOS[reto].pista, 'aviso'); };
   function dibujar(){
     var s = '<rect x="'+off+'" y="'+off+'" width="'+escala+'" height="'+escala+'" fill="none" stroke="#b8c7cf" stroke-width="1.5" stroke-dasharray="4 4"/>';
     s += E.svgCapas(estado, escala, off);
@@ -323,28 +377,26 @@ var Pliegue = (function () {
     document.getElementById('deshacer').disabled = historial.length === 0;
     document.getElementById('desplegar').disabled = estado.plana;
   }
-  function aviso(t, tipo){ msj.textContent = t; msj.className = 'msj' + (tipo ? ' ' + tipo : ''); }
+  function aviso(t, tipo){ msj.innerHTML = t; msj.className = 'msj' + (tipo ? ' ' + tipo : ''); }
+  function revisar(){
+    var l = leer(estado), r = RETOS[reto];
+    if (r.ok(l, estado)){
+      logrado[reto] = true; mostrarReto();
+      if (reto === RETOS.length-1) aviso('✔ ¡Lo lograron! Las marcas encierran un cuadrado en el centro. Toquen <b>Base y paredes</b> para ver qué partes formarían la caja.', 'ok');
+      else aviso('✔ ¡Lo lograron! Quedó <b>' + l.nombre + '</b>' + (l.parte ? ' que ocupa <b>' + l.parte + '</b>' : '') + '. Toquen › para el reto siguiente.', 'ok');
+      return;
+    }
+    if (estado.plana) aviso(estado.marcas.length ? 'Desplegaron la hoja. Observen las marcas: ¿qué figuras quedaron dibujadas?' : 'Hoja sin pliegues. Elijan uno para empezar.');
+    else aviso('Ahora el papel es <b>' + l.nombre + '</b>' + (l.parte ? ' y ocupa <b>' + l.parte + '</b>' : '') + '. ¿Se parece a lo que buscan?');
+  }
   function plegar(id){
     var nuevo = E.plegar(estado, id);
-    if (!nuevo){ aviso('De ese lado no hay papel para doblar. Prueben otro pliegue o desplieguen la hoja.', 'aviso'); return; }
-    historial.push(estado); estado = nuevo; dibujar();
-    aviso(E.PRESETS[id].nombre + '. ¿Qué forma tiene ahora el papel? ¿Qué partes quedaron superpuestas?');
+    if (!nuevo){ aviso('De ese lado no hay papel para doblar. Prueben otro pliegue o toquen “Deshacer”.', 'aviso'); return; }
+    historial.push(estado); estado = nuevo; dibujar(); revisar();
   }
-  document.getElementById('deshacer').onclick = function(){ if (!historial.length) return; estado = historial.pop(); dibujar(); aviso('Deshicieron el último paso.'); };
-  document.getElementById('desplegar').onclick = function(){ historial.push(estado); estado = E.desplegar(estado); dibujar(); aviso('Desplegaron la hoja. Observen las marcas: ¿qué figuras quedaron dibujadas?'); };
+  document.getElementById('deshacer').onclick = function(){ if (!historial.length) return; estado = historial.pop(); dibujar(); revisar(); };
+  document.getElementById('desplegar').onclick = function(){ historial.push(estado); estado = E.desplegar(estado); dibujar(); revisar(); };
   document.getElementById('reiniciar').onclick = function(){ historial.push(estado); estado = E.nuevaHoja(); dibujar(); aviso('Hoja nueva, sin marcas. ¡A probar otra vez!'); };
-  document.getElementById('guardar').onclick = function(){
-    pruebas.push(E.clonar(estado)); if (pruebas.length > 4) pruebas.shift();
-    var cont = document.getElementById('pruebas'); cont.innerHTML = '';
-    pruebas.forEach(function(p, i){
-      var b = document.createElement('button'); b.className = 'mini'; b.type = 'button';
-      b.setAttribute('aria-label', 'Ver la prueba ' + (i + 1));
-      b.innerHTML = '<svg viewBox="0 0 46 46" width="38" height="38">' + E.svgCapas(p, 38, 4) + (p.plana ? E.svgMarcas(p, 38, 4) : '') + '</svg>';
-      b.onclick = function(){ historial.push(estado); estado = E.clonar(p); dibujar(); aviso('Volvieron a la prueba ' + (i + 1) + '. Compárenla con la que tenían.'); };
-      cont.appendChild(b);
-    });
-    aviso('Guardaron la prueba. Pueden guardar hasta 4 y tocarlas para compararlas.');
-  };
   // modos
   var tabP = document.getElementById('tab-plegar'), tabB = document.getElementById('tab-base');
   function modo(m){
@@ -378,7 +430,7 @@ var Pliegue = (function () {
       var s = '<rect x="'+off+'" y="'+off+'" width="'+escala+'" height="'+escala+'" fill="#FFF6CF" stroke="#153244" stroke-width="2"/>' + E.svgMarcas(estado, escala, off);
       lienzo.innerHTML = s;
       msjBase.className = 'msj aviso';
-      msjBase.textContent = marcas.length ? 'Con estas marcas todavía no queda encerrada una base en el centro de la hoja. Vuelvan a “Plegar” y prueben combinar otros pliegues.' : 'La hoja no tiene marcas todavía. Vuelvan a “Plegar”, prueben distintos pliegues y desplieguen la hoja para ver las marcas.';
+      msjBase.textContent = marcas.length ? 'Con estas marcas todavía no queda encerrada una base en el centro de la hoja. Vuelvan a “Retos de pliegues” y resuelvan el reto 5.' : 'La hoja no tiene marcas todavía. Vuelvan a “Retos de pliegues” y resuelvan el reto 5: marcar un cuadrado en el centro.';
     }
   }
   document.getElementById('levantar').onclick = function(){
@@ -389,7 +441,7 @@ var Pliegue = (function () {
   };
   document.getElementById('girar').onclick = function(){ vista = (vista + 1) % 3; hoja3d.style.transform = ['rotateX(58deg) rotateZ(-32deg)','rotateX(58deg) rotateZ(48deg)','rotateX(20deg) rotateZ(-10deg)'][vista]; };
   document.getElementById('volver').onclick = function(){ tabP.focus(); modo('plegar'); };
-  dibujar();
+  mostrarReto(); dibujar(); aviso('Elijan un pliegue: la parte amarilla del botón es la que se dobla. Si se traban, toquen “Pista”.');
 })();
 </script>
 </body>
