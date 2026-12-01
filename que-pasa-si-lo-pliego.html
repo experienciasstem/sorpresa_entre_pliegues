@@ -322,7 +322,7 @@ var Pliegue = (function () {
       else if (k===4){
         var L=[],rect=true; for(var i=0;i<4;i++){ var P=H[i],Q=H[(i+1)%4],R=H[(i+2)%4]; L.push(Math.hypot(Q[0]-P[0],Q[1]-P[1])); if(Math.abs((Q[0]-P[0])*(R[0]-Q[0])+(Q[1]-P[1])*(R[1]-Q[1]))>1e-6) rect=false; }
         if (rect && Math.abs(L[0]-L[1])<1e-6){ nombre='un cuadrado'; tipo='cuadrado'; } else if (rect){ nombre='un rectángulo'; tipo='rectangulo'; } else { nombre='un cuadrilátero'; tipo='cuadrilatero'; }
-      } else nombre='una figura de '+k+' lados';
+      } else nombre='una figura de '+({5:'cinco',6:'seis',7:'siete',8:'ocho'}[k]||k)+' lados';
     }
     var fr=[[1,'toda la hoja'],[.5,'la mitad de la hoja'],[.25,'un cuarto de la hoja'],[.125,'un octavo de la hoja'],[.75,'tres cuartos de la hoja'],[.375,'tres octavos de la hoja'],[.0625,'un dieciseisavo de la hoja'],[.875,'siete octavos de la hoja'],[.625,'cinco octavos de la hoja']];
     var parte=null; fr.forEach(function(f){ if(Math.abs(A-f[0])<0.006) parte=f[1]; });
@@ -332,7 +332,7 @@ var Pliegue = (function () {
     { meta:'Plieguen la hoja para obtener un rectángulo.', pista:'Prueben doblar la hoja por la mitad, uniendo dos bordes.', ok:function(l,e){ return !e.plana && l.tipo==='rectangulo'; } },
     { meta:'Ahora, obtengan un triángulo.', pista:'Prueben doblar por una diagonal: de una esquina a la esquina opuesta.', ok:function(l,e){ return !e.plana && l.tipo==='triangulo'; } },
     { meta:'Obtengan un cuadrado más chico que la hoja.', pista:'Se puede lograr con dos pliegues por la mitad, uno en cada dirección.', ok:function(l,e){ return !e.plana && l.tipo==='cuadrado' && l.area<0.99; } },
-    { meta:'Obtengan un cuadrado que ocupe la mitad de la hoja.', pista:'Lleven las cuatro esquinas al centro, una por una.', ok:function(l,e){ return !e.plana && l.tipo==='cuadrado' && Math.abs(l.area-.5)<0.006; } },
+    { meta:'Obtengan otro cuadrado, distinto del reto anterior.', pista:'Lleven las cuatro esquinas al centro, una por una.', ok:function(l,e){ return !e.plana && l.tipo==='cuadrado' && Math.abs(l.area-.5)<0.006; }, casi:function(l,e){ return !e.plana && l.tipo==='cuadrado' && Math.abs(l.area-.25)<0.006 ? 'Ese cuadrado es igual al del reto anterior. Prueben con otros pliegues.' : ''; } },
     { meta:'Marquen un cuadrado en el centro de la hoja y desplieguen para verlo.', pista:'Lleven los cuatro bordes al centro, uno por uno. Después toquen “Desplegar”.', ok:function(l,e){ return e.plana && E.hayBase(e.marcas); } }
   ];
   var reto = 0, logrado = [false,false,false,false,false], verBase = false;
@@ -373,12 +373,12 @@ var Pliegue = (function () {
     if (r.ok(l, estado)){
       logrado[reto] = true; mostrarReto();
       if (reto === RETOS.length-1) if (verBase) aviso('En amarillo, el cuadrado que podría ser <b>la base</b>. En verde, los rectángulos que podrían ser <b>las paredes</b>. ¿Coincide con lo que pensaron? ¿Y las esquinas?', 'ok'); else { aviso('✔ ¡Lo lograron! Las marcas encierran un cuadrado en el centro. Si fuera una caja, ¿qué parte sería la base? ¿Y las paredes? Conversen y toquen “Comprobar su idea”.', 'ok'); document.getElementById('comprobar').classList.remove('oculto'); document.getElementById('pista').classList.add('oculto'); }
-      else aviso('✔ ¡Lo lograron! Quedó <b>' + l.nombre + '</b>' + (l.parte ? ' que ocupa <b>' + l.parte + '</b>' : '') + '. Toquen › para el reto siguiente.', 'ok');
+      else aviso('✔ ¡Lo lograron! Quedó <b>' + l.nombre + '</b>. Toquen › para el reto siguiente.', 'ok');
       return;
     }
     verBase=false; document.getElementById('comprobar').classList.add('oculto'); document.getElementById('pista').classList.remove('oculto');
     if (estado.plana) aviso(estado.marcas.length ? 'Desplegaron la hoja. Observen las marcas: ¿qué figuras quedaron dibujadas?' : 'Hoja sin pliegues. Elijan uno para empezar.');
-    else aviso('Ahora el papel es <b>' + l.nombre + '</b>' + (l.parte ? ' y ocupa <b>' + l.parte + '</b>' : '') + '. ¿Se parece a lo que buscan?');
+    else { var c = r.casi ? r.casi(l, estado) : ''; aviso(c || ('Ahora el papel es <b>' + l.nombre + '</b>. ¿Se parece a lo que buscan?'), c ? 'aviso' : ''); }
   }
   function plegar(id){
     var nuevo = E.plegar(estado, id);

@@ -298,18 +298,18 @@ var Pliegue = (function () {
     { inicio: [], pliegue: 'diagB', opciones: [['diagB'], ['mitadH'], ['esqID']],
       inicioFrase:'Al doblar por la diagonal, el cuadrado se transforma en', fig:'un triángulo', fr:'la mitad',
       explica: 'Al doblar por la diagonal, el cuadrado se transforma en un triángulo.' },
-    { inicio: [], pliegue: 'esqSI', opciones: [['esqSI'], ['diagA'], ['bordeI']],
-      inicioFrase:'Al llevar una esquina al centro, el cuadrado se transforma en', fig:'una figura de cinco lados', fr:'siete octavos',
-      explica: 'Al llevar una esquina al centro, el cuadrado pierde un vértice y aparece un lado nuevo: queda una figura de cinco lados.' },
-    { inicio: ['esqSI','esqSD','esqII'], pliegue: 'esqID', opciones: [['esqSI','esqSD','esqII','esqID'], ['esqSI','esqSD','esqII'], ['diagB']],
-      inicioFrase:'Al llevar las cuatro esquinas al centro, el cuadrado se transforma en', fig:'un cuadrado', fr:'la mitad',
-      explica: 'Con las cuatro esquinas en el centro se forma un cuadrado más chico, girado respecto de la hoja original.' },
     { inicio: ['mitadV'], pliegue: 'mitadH', opciones: [['mitadV','mitadH'], ['mitadV','bordeI'], ['mitadV','diagA']],
       inicioFrase:'Al doblar por la mitad dos veces, el cuadrado se transforma en', fig:'un cuadrado', fr:'un cuarto',
       explica: 'Al doblar por la mitad y otra vez por la mitad, se forma un cuadrado más chico con cuatro capas de papel.' },
     { inicio: [], pliegue: 'bordeI', opciones: [['bordeI'], ['mitadV'], ['bordeI','bordeD']],
       inicioFrase:'Al llevar un borde al centro, el cuadrado se transforma en', fig:'un rectángulo', fr:'tres cuartos',
-      explica: 'Al llevar un borde al centro, se forma un rectángulo que ocupa tres cuartos del ancho de la hoja. Una parte queda con dos capas de papel.' }
+      explica: 'Al llevar un borde al centro, se forma un rectángulo que ocupa tres cuartos del ancho de la hoja. Una parte queda con dos capas de papel.' },
+    { inicio: ['esqSI','esqSD','esqII'], pliegue: 'esqID', opciones: [['esqSI','esqSD','esqII','esqID'], ['esqSI','esqSD','esqII'], ['diagB']],
+      inicioFrase:'Al llevar las cuatro esquinas al centro, el cuadrado se transforma en', fig:'un cuadrado', fr:'la mitad',
+      explica: 'Con las cuatro esquinas en el centro se forma un cuadrado más chico, girado respecto de la hoja original.' },
+    { inicio: [], pliegue: 'esqSI', opciones: [['esqSI'], ['diagA'], ['bordeI']],
+      inicioFrase:'Al llevar una esquina al centro, el cuadrado se transforma en', fig:'una figura de cinco lados', fr:'siete octavos',
+      explica: 'Al llevar una esquina al centro, el cuadrado pierde un vértice y aparece un lado nuevo: queda una figura de cinco lados.' }
   ];
   function desde(seq){ var e = E.nuevaHoja(); seq.forEach(function(id){ e = E.plegar(e, id) || e; }); return e; }
   // orden fijo de opciones mezclado una sola vez
