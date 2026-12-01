@@ -36,6 +36,7 @@
   .btn:disabled{opacity:.4;cursor:not-allowed}
   .msj{font-size:17px;line-height:1.35;background:#eefaf8;border-left:5px solid var(--agua2);border-radius:8px;padding:8px 10px;min-height:52px}
   .msj.aviso{background:#fff5cc;border-left-color:var(--amarillo)}
+  .msj.ok{background:#e3f7f3;border-left-color:#2a9d8f}
   .pruebas{display:flex;align-items:center;gap:8px}
   .pruebas span{font-size:15px;font-weight:600}
   .mini{width:46px;height:46px;border:2px solid var(--gris);border-radius:8px;background:#fff;padding:2px;cursor:pointer}
@@ -302,6 +303,26 @@ var Pliegue = (function () {
     });
     return cubierto / (hasta - desde);
   }
+  /* ¿Las marcas cubren el tramo A-B? (sirve para rectas en cualquier dirección) */
+  function coberturaTramo(marcas, A, B) {
+    var d = [B[0] - A[0], B[1] - A[1]], L = Math.hypot(d[0], d[1]), u = [d[0] / L, d[1] / L], tramos = [];
+    function dist(P) { return Math.abs((P[0] - A[0]) * u[1] - (P[1] - A[1]) * u[0]); }
+    function t(P) { return ((P[0] - A[0]) * u[0] + (P[1] - A[1]) * u[1]) / L; }
+    marcas.forEach(function (m) {
+      if (dist(m[0]) < 0.01 && dist(m[1]) < 0.01) { var a = t(m[0]), b = t(m[1]); tramos.push([Math.min(a, b), Math.max(a, b)]); }
+    });
+    tramos.sort(function (P, Q) { return P[0] - Q[0]; });
+    var cubierto = 0, cur = 0;
+    tramos.forEach(function (r) { var s = Math.max(r[0], cur), f = Math.min(r[1], 1); if (f > s) { cubierto += f - s; cur = f; } });
+    return cubierto;
+  }
+  /* Grilla de la Caja Masu: las cuatro puntas al centro y los cuatro bordes de ese cuadrado al centro
+     dejan marcado, en la hoja, un cuadrado inclinado con vértices en (0,5; 0,25), (0,75; 0,5), (0,5; 0,75) y (0,25; 0,5). */
+  function hayGrillaMasu(marcas) {
+    var V = [[0.5, 0.25], [0.75, 0.5], [0.5, 0.75], [0.25, 0.5]];
+    for (var i = 0; i < 4; i++) if (coberturaTramo(marcas, V[i], V[(i + 1) % 4]) < 0.95) return false;
+    return true;
+  }
   function hayBase(marcas) {
     return cobertura(marcas, 'x', 0.25, 0.25, 0.75) > 0.95 && cobertura(marcas, 'x', 0.75, 0.25, 0.75) > 0.95 &&
       cobertura(marcas, 'y', 0.25, 0.25, 0.75) > 0.95 && cobertura(marcas, 'y', 0.75, 0.25, 0.75) > 0.95;
@@ -351,7 +372,7 @@ var Pliegue = (function () {
   }
 
   return { PRESETS: PRESETS, girar: girar, desplegarSolapa: desplegarSolapa, nuevaHoja: nuevaHoja, clonar: clonar, plegar: plegar, desplegar: desplegar,
-    hayBase: hayBase, svgCapas: svgCapas, svgMarcas: svgMarcas, svgIcono: svgIcono, reflection: reflection, side: side, clip: clip, apply: apply };
+    hayBase: hayBase, hayGrillaMasu: hayGrillaMasu, svgCapas: svgCapas, svgMarcas: svgMarcas, svgIcono: svgIcono, reflection: reflection, side: side, clip: clip, apply: apply };
 })();
 
 (function(){
@@ -380,11 +401,19 @@ var Pliegue = (function () {
     document.getElementById('girar').disabled = estado.plana;
   }
   function aviso(t, tipo){ msj.textContent = t; msj.className = 'msj' + (tipo ? ' ' + tipo : ''); }
+  /* Cuando queda marcada la grilla de la Caja Masu, avisa que el resto del armado se hace con el papel. */
+  var grillaAvisada = false;
+  function avisoGrilla(){
+    var ok = E.hayGrillaMasu(estado.marcas);
+    if (ok && !grillaAvisada){ grillaAvisada = true; aviso('¡Listo! Ya quedó marcada la grilla de la Caja Masu, como en el minuto 3:54 del video. Lo que sigue (abrir las puntas y levantar las paredes) no se puede hacer en la pantalla: continúen con su hoja de papel.', 'ok'); return true; }
+    if (!ok) grillaAvisada = false;
+    return false;
+  }
   function plegar(id){
     var nuevo = E.plegar(estado, id);
     if (!nuevo){ aviso('De ese lado no hay papel para doblar. Prueben otro pliegue o desplieguen la hoja.', 'aviso'); return; }
     historial.push(estado); estado = nuevo; dibujar();
-    aviso(E.PRESETS[id].nombre + '. ¿Qué forma tiene ahora el papel? ¿Qué partes quedaron superpuestas?');
+    aviso(E.PRESETS[id].nombre + '. ¿Qué forma tiene ahora el papel? ¿Qué partes quedaron superpuestas?'); avisoGrilla();
   }
   lienzo.style.cursor = 'pointer';
   lienzo.addEventListener('click', function (ev) {
@@ -393,12 +422,12 @@ var Pliegue = (function () {
     var res = E.desplegarSolapa(estado, [(x - off) / escala, (y - off) / escala]);
     if (res.error === 'base' || res.error === 'fuera') { aviso('Toquen una parte que esté doblada para desplegar solo ese pliegue.', 'aviso'); return; }
     if (res.error === 'tapada') { aviso('Ese pliegue quedó tapado por otro. Primero desplieguen el que está encima.', 'aviso'); return; }
-    historial.push(estado); estado = res.estado; dibujar(); aviso('Desplegaron solo ese pliegue.');
+    historial.push(estado); estado = res.estado; dibujar(); aviso('Desplegaron solo ese pliegue.'); avisoGrilla();
   });
-  document.getElementById('girar').onclick = function(){ if (estado.plana) return; historial.push(estado); estado = E.girar(estado); dibujar(); aviso('Giraron la hoja. Pueden seguir girándola hasta que quede como la necesitan y después elegir el próximo pliegue.'); };
-  document.getElementById('deshacer').onclick = function(){ if (!historial.length) return; estado = historial.pop(); dibujar(); aviso('Deshicieron el último paso.'); };
-  document.getElementById('desplegar').onclick = function(){ historial.push(estado); estado = E.desplegar(estado); dibujar(); aviso('Desplegaron la hoja. Observen las marcas: ¿qué figuras quedaron dibujadas?'); };
-  document.getElementById('reiniciar').onclick = function(){ historial.push(estado); estado = E.nuevaHoja(); dibujar(); aviso('Hoja nueva, sin marcas. ¡A probar otra vez!'); };
+  document.getElementById('girar').onclick = function(){ if (estado.plana) return; historial.push(estado); estado = E.girar(estado); dibujar(); aviso('Giraron la hoja. Pueden seguir girándola hasta que quede como la necesitan y después elegir el próximo pliegue.'); avisoGrilla(); };
+  document.getElementById('deshacer').onclick = function(){ if (!historial.length) return; estado = historial.pop(); dibujar(); aviso('Deshicieron el último paso.'); avisoGrilla(); };
+  document.getElementById('desplegar').onclick = function(){ historial.push(estado); estado = E.desplegar(estado); dibujar(); aviso('Desplegaron la hoja. Observen las marcas: ¿qué figuras quedaron dibujadas?'); avisoGrilla(); };
+  document.getElementById('reiniciar').onclick = function(){ historial.push(estado); estado = E.nuevaHoja(); grillaAvisada = false; dibujar(); aviso('Hoja nueva, sin marcas. ¡A probar otra vez!'); };
   document.getElementById('guardar').onclick = function(){
     pruebas.push(E.clonar(estado)); if (pruebas.length > 4) pruebas.shift();
     var cont = document.getElementById('pruebas'); cont.innerHTML = '';
