@@ -326,7 +326,7 @@
   function salida(){
     etapa=6; mapa();
     escena(proyeccion(),null,true,'Pli se detiene frente a la pared, donde están proyectadas las figuras A, B y C.');
-    texto('Pli se detiene frente a la pared y mira las figuras proyectadas.','¿Cuál de estas figuras proyectadas ocupa más lugar?');
+    texto('','¿Cuál de estas figuras proyectadas ocupa más lugar?');
     var bs=botones([{t:'Figura A',f:function(){q(0);}},{t:'Figura B',f:function(){q(1);}},{t:'Figura C',f:function(){q(2);}}]);
     bs.forEach(function(b){ b.disabled=true; });
     $('hoja').classList.add('abierta');
