@@ -46,7 +46,11 @@
   /* personaje */
   .pj{transition:transform 1.8s linear}
   .pj .t{stroke:var(--azul);stroke-width:5;stroke-linecap:round;fill:none}
-  .ext{transform-box:fill-box;transform-origin:top center}
+  .ext{transform-box:fill-box;transform-origin:top center;transition:transform .45s}
+  .giro{transform-box:fill-box;transform-origin:center bottom;transition:transform .35s}
+  .pj.vuelta .giro{transform:scaleX(-1)}
+  .pj.piensa .e1b{transform:rotate(-155deg)}
+  .globo{transition:opacity .35s}
   .e1{transform:rotate(-10deg)} .e2{transform:rotate(10deg)} .e1b{transform:rotate(10deg)}
   .atras{opacity:.45}
   .camina .e1b{animation:paso .45s ease-in-out infinite alternate-reverse}
@@ -212,15 +216,15 @@
   ];
   var PUERTAS=[
     {t:'Pli llegó a la primera puerta. El cartel dice que, para abrirla, tiene que rodear con cinta toda la tapa de la caja.',
-     p:'Para cortar la cinta justa, ¿qué tiene que medir Pli?', r:'P', ok:'¡Bien! La cinta recorre todo el borde de la tapa: Pli necesita el perímetro.'},
+     p:'Para cortar la cinta justa, ¿qué tiene que medir Pli?', r:'P', ok:'¡Bien! La cinta recorre todo el contorno de la tapa: Pli necesita el perímetro.'},
     {t:'Frente a la segunda puerta hay un pozo en el piso. Para cruzar, Pli tiene que taparlo con baldosas iguales, sin dejar huecos.',
-     p:'Para saber cuántas baldosas necesita, ¿qué tiene que medir Pli?', r:'A', ok:'¡Bien! Las baldosas cubren todo lo de adentro del pozo: Pli necesita el área.'},
+     p:'Para saber cuántas baldosas necesita, ¿qué tiene que medir Pli?', r:'A', ok:'¡Bien! Las baldosas cubren toda la superficie del pozo: Pli necesita el área.'},
     {t:'La tercera puerta se abre si Pli pega una guarda alrededor del cartel de la pared.',
      p:'Para saber cuánta guarda necesita, ¿qué tiene que medir Pli?', r:'P', ok:'¡Bien! La guarda va por todo el contorno del cartel: Pli necesita el perímetro.'},
     {t:'La llave de la cuarta puerta aparece si Pli llena el fondo de la bandeja con tarjetas iguales, sin encimarlas.',
-     p:'Para saber cuántas tarjetas entran, ¿qué tiene que medir Pli?', r:'A', ok:'¡Bien! Las tarjetas ocupan todo el fondo de la bandeja: Pli necesita el área.'}
+     p:'Para saber cuántas tarjetas entran, ¿qué tiene que medir Pli?', r:'A', ok:'¡Bien! Las tarjetas cubren toda la superficie del fondo de la bandeja: Pli necesita el área.'}
   ];
-  var AYUDA='Imaginen lo que va a hacer Pli: ¿recorrer el borde o cubrir todo lo de adentro?';
+  var AYUDA='Imaginen lo que va a hacer Pli: ¿recorrer el contorno o cubrir toda la superficie?';
 
   // ---------- estado ----------
   var etapa=0; // 0 inicio, 1-4 puertas, 5 sala final, 6 salida
@@ -252,7 +256,7 @@
   function escena(contenido,num,abierta,label){
     T=TEMAS[typeof num==='number'?num:0]; $('vEscena').querySelector('.panel').style.background=T.panel;
     $('dib').setAttribute('aria-label',label);
-    $('dib').innerHTML=cuarto()+contenido+puerta(num,abierta)+'<g class="pj" id="pj" style="transform:translate(-80px,'+PISO+'px) scale(1.1)">'+persona()+'</g>';
+    $('dib').innerHTML=cuarto()+contenido+puerta(num,abierta)+'<g class="pj" id="pj" style="transform:translate(-80px,'+PISO+'px) scale(1.1)"><g class="giro">'+persona()+'</g></g>';
   }
   function texto(t,p){ $('txt').textContent=t; $('preg').textContent=p||''; $('msj').className='msj'; $('msj').textContent=''; }
 
@@ -285,8 +289,8 @@
   function irFinal(){
     etapa=5; mapa();
     escena(proyeccion(true),'C',false,'Última sala: un proyector muestra en la pared las figuras A, B y C sobre una cuadrícula. La puerta tiene un candado.');
-    $('txt').innerHTML='<b>Última sala: mismo borde, distinto espacio.</b> El proyector muestra tres figuras que tienen el mismo perímetro: 12 lados de cuadradito. El código del candado es el <b>área</b> de cada figura, en orden: A, B y C.';
-    $('preg').innerHTML='<span class="toggles"><label class="tog"><input type="checkbox" id="vBorde"> Marcar el borde</label><label class="tog"><input type="checkbox" id="vAdentro"> Pintar lo de adentro</label></span>';
+    $('txt').innerHTML='<b>Última sala: igual perímetro, distinta área.</b> El proyector muestra tres figuras que tienen el mismo perímetro: 12 lados de cuadradito. El código del candado es el <b>área</b> de cada figura, en orden: A, B y C.';
+    $('preg').innerHTML='<span class="toggles"><label class="tog"><input type="checkbox" id="vBorde"> Marcar el contorno</label><label class="tog"><input type="checkbox" id="vAdentro"> Colorear la superficie</label></span>';
     $('msj').className='msj'; $('msj').textContent='';
     $('botones').innerHTML='<div class="cand"><div class="digs">'+[0,1,2].map(function(k){return '<label class="dig">'+'ABC'[k]+'<input id="d'+k+'" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Área de la figura '+'ABC'[k]+'"></label>';}).join('')+'</div><button class="btn" id="abrir">Abrir el candado</button></div>';
     function vis(cls,on){ $('dib').querySelectorAll('.'+cls).forEach(function(g){ g.style.display=on?'':'none'; }); }
@@ -302,7 +306,7 @@
       AREAS.forEach(function(a,k){ var el=$('d'+k), v=el.value; el.classList.remove('ok','mal');
         if(v===''){vacio=true;return;} if(+v===a){el.classList.add('ok');bien++;} else el.classList.add('mal'); });
       if(vacio){ m.className='msj mal'; m.textContent='Falta completar algún número del código.'; return; }
-      if(bien<3){ m.className='msj mal'; m.textContent='El candado no se abre. Revisen los números en rojo: pueden usar «Pintar lo de adentro» para contar los cuadraditos.'; return; }
+      if(bien<3){ m.className='msj mal'; m.textContent='El candado no se abre. Revisen los números en rojo: pueden usar «Colorear la superficie» para contar los cuadraditos.'; return; }
       m.className='msj ok'; m.textContent='¡Clic! El candado se abrió: ganaron la última estrella.';
       etapa=6; mapa(); this.disabled=true;
       $('dib').insertAdjacentHTML('beforeend','<g transform="translate(885,30)"><polygon class="estrella" points="0,-26 7.6,-8 27,-8 11.5,4 17,24 0,12 -17,24 -11.5,4 -27,-8 -7.6,-8" fill="#FFCC00" stroke="#153244" stroke-width="2.5" stroke-linejoin="round"/></g>');
@@ -311,17 +315,38 @@
     });
     setTimeout(function(){ caminar(150,function(){ $('d0').focus(); }); },300);
   }
+  function globo(lineas){
+    var w=Math.max(120,Math.max.apply(null,lineas.map(function(l){return l.length;}))*9+30),h=20+lineas.length*22,x=238-w,y=118-h/2;
+    var t=lineas.map(function(l,k){return '<tspan x="'+(x+w/2)+'" y="'+(y+30+k*22)+'"'+(k===0?' font-weight="800"':'')+'>'+l+'</tspan>';}).join('');
+    return '<g class="globo" id="globo" style="opacity:0"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="14" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
+      '<polygon points="'+(x+w-2)+','+(y+h/2-10)+' '+(x+w+18)+','+(y+h/2-2)+' '+(x+w-2)+','+(y+h/2+8)+'" fill="#fff" stroke="'+AZ+'" stroke-width="3" stroke-linejoin="round"/>'+
+      '<rect x="'+(x+w-5)+'" y="'+(y+h/2-8)+'" width="6" height="14" fill="#fff"/>'+
+      '<text text-anchor="middle" font-family="Archivo,Arial" font-size="17" font-weight="600" fill="'+AZ+'">'+t+'</text></g>';
+  }
   function salida(){
     etapa=6; mapa();
-    escena(proyeccion(),null,true,'Pli sale del taller. En la pared están proyectadas las figuras A, B y C de la última sala.');
-    texto('¡Pli salió del taller! En la pared quedaron proyectadas las tres figuras de la última sala. Tienen el mismo borde, pero no ocupan el mismo espacio.','¿Cuál ocupaba más lugar?');
-    botones([{t:'Figura A',f:function(){q(0);}},{t:'Figura B',f:function(){q(1);}},{t:'Figura C',f:function(){q(2);}}]);
+    escena(proyeccion(),null,true,'Pli se detiene frente a la pared, donde están proyectadas las figuras A, B y C.');
+    texto('Pli se detiene frente a la pared y mira las figuras proyectadas.','¿Cuál de estas figuras proyectadas ocupa más lugar?');
+    var bs=botones([{t:'Figura A',f:function(){q(0);}},{t:'Figura B',f:function(){q(1);}},{t:'Figura C',f:function(){q(2);}}]);
+    bs.forEach(function(b){ b.disabled=true; });
     $('hoja').classList.add('abierta');
-    setTimeout(function(){ caminar(885,function(){ $('pj').style.opacity=0; }); },400);
+    $('dib').insertAdjacentHTML('beforeend',globo(['Antes de irme…','¡un desafío final!','¿Cuál de estas figuras','ocupa más lugar?']));
+    var pj=$('pj');
+    setTimeout(function(){ caminar(262,function(){
+      setTimeout(function(){ pj.classList.add('piensa'); },300);
+      setTimeout(function(){ pj.classList.remove('piensa'); pj.classList.add('vuelta'); },1900);
+      setTimeout(function(){ $('globo').style.opacity=1; bs.forEach(function(b){ b.disabled=false; }); bs[0].focus(); },2400);
+    }); },300);
     function q(f){
-      if(f===1){ $('msj').className='msj ok'; $('msj').textContent='¡Sí! La figura B ocupa 9 cuadraditos: con el mismo perímetro, es la que tiene más área. ¡Completaron el escape con 5 estrellas!';
-        botones([{t:'Jugar otra vez',prim:true,f:reiniciar}]); }
-      else { $('msj').className='msj mal'; $('msj').textContent='Comparen los números del código: ¿cuál es el más grande?'; }
+      if(f!==1){ $('msj').className='msj mal'; $('msj').textContent='Comparen los números del código del candado: ¿cuál es el más grande?'; return; }
+      botones([]);
+      $('msj').className='msj ok'; $('msj').textContent='¡Sí! La figura B ocupa 9 cuadraditos: con el mismo perímetro, es la que tiene más área.';
+      var g=$('globo'); g.style.opacity=0;
+      setTimeout(function(){ g.outerHTML=globo(['¡Gracias!']); setTimeout(function(){ $('globo').style.opacity=1; },30); },400);
+      setTimeout(function(){ $('globo').style.opacity=0; pj.classList.remove('vuelta'); },2200);
+      setTimeout(function(){ caminar(885,function(){ pj.style.opacity=0;
+        $('msj').textContent='¡Sí! La figura B ocupa 9 cuadraditos: con el mismo perímetro, es la que tiene más área. ¡Completaron el escape con 5 estrellas!';
+        botones([{t:'Jugar otra vez',prim:true,f:reiniciar}])[0].focus(); }); },2700);
     }
   }
   function proyeccion(jugable){
