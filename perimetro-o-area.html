@@ -8,91 +8,85 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{--amarillo:#FFCC00;--azul:#153244;--agua:#8DE2D6;--agua2:#79C7C3;--gris:#e9edf1;
-        --sup:#FFEB99;--per:#4AA8D8;--perC:#A6D8EE;--area:#F9C6DC;--areaB:#d98bb0;--ok:#1f7a5a;--mal:#b3261e}
+        --sup:#FFEB99;--per:#4AA8D8;--area:#F9C6DC;--areaB:#d98bb0;--ok:#1f7a5a;--mal:#b3261e}
   *{box-sizing:border-box}
   html,body{margin:0;background:transparent}
   body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
   .app{max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-  .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 16px;min-height:58px}
+  .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 16px;min-height:56px;flex:none}
   .barra h1{margin:0;font-size:21px;font-weight:800}
   .mapa{display:flex;align-items:center;gap:6px}
-  .paso{width:34px;height:40px;border-radius:6px 6px 2px 2px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;background:transparent}
+  .paso{width:32px;height:38px;border-radius:6px 6px 2px 2px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff}
   .paso.actual{background:var(--amarillo);color:var(--azul);border-color:var(--amarillo)}
-  .paso.abierta{background:#2d5a72;border-style:dashed;opacity:.8}
-  .paso.final{border-radius:50%;width:40px}
+  .paso.abierta{background:transparent;border-color:transparent;color:var(--amarillo);font-size:26px}
+  .paso.final{border-radius:50%;width:38px}
   .linea{width:12px;height:3px;background:rgba(255,255,255,.45);border-radius:2px}
   button:focus-visible,input:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
-  .vista{flex:1;min-height:0;display:none;padding:16px 20px;gap:18px}
+
+  .vista{flex:1;min-height:0;display:none;flex-direction:column;opacity:0;transition:opacity .45s}
   .vista.activa{display:flex}
-  .btn{font:inherit;font-size:17px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:12px;padding:9px 18px;cursor:pointer}
+  .vista.visible{opacity:1}
+  .escena{flex:none;height:250px;background:#f4f6f8;border-bottom:2px solid var(--gris)}
+  .escena svg{width:100%;height:100%;display:block}
+  .panel{flex:1;min-height:0;display:flex;gap:18px;padding:12px 20px;align-items:center}
+  .relato{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .relato p{margin:0;font-size:18px;line-height:1.38}
+  .relato .preg{font-weight:800}
+  .botones{flex:none;display:flex;flex-direction:column;gap:10px;width:240px}
+  .btn{font:inherit;font-size:18px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:12px;padding:10px 18px;cursor:pointer}
   .btn.prim{background:var(--azul);color:#fff}
-  .btn:hover{filter:brightness(.95)}
-  .msj{min-height:46px;border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.3;font-weight:600}
-  .msj:empty{background:transparent}
+  .btn:hover:not(:disabled){background:#eef3f6}
+  .btn.prim:hover{background:#21465c}
+  .btn:disabled{opacity:.45;cursor:default}
+  .msj{border-radius:10px;padding:6px 10px;font-size:16px;line-height:1.3;font-weight:600}
+  .msj:empty{display:none}
   .msj.ok{background:#e3f4ec;color:var(--ok)}
   .msj.mal{background:#fbe9e7;color:var(--mal)}
+
   /* personaje */
-  .pj{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:190px}
-  .pj svg{width:120px;height:120px}
-  .globo{position:relative;background:var(--sup);border:2px solid var(--azul);border-radius:14px;padding:10px 12px;font-size:16px;font-weight:600;line-height:1.3;text-align:center}
-  .globo:after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--azul);border-bottom:0}
-  .salta{animation:salta .5s ease}
-  @keyframes salta{40%{transform:translateY(-14px)}}
-  /* inicio */
-  #vInicio{align-items:center;justify-content:center}
-  .inicio-txt{max-width:520px}
-  .inicio-txt h2{margin:0 0 10px;font-size:30px;font-weight:800}
-  .inicio-txt p{margin:0 0 14px;font-size:19px;line-height:1.45}
-  /* puertas */
-  #vPuerta{align-items:stretch}
-  .escena{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
-  .etq{font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#4b6475;margin:0}
-  .situ{display:flex;gap:16px;align-items:center;background:#f7fafb;border:2px solid var(--gris);border-radius:16px;padding:14px}
-  .situ svg{width:150px;height:110px;flex:none}
-  .situ p{margin:0;font-size:21px;font-weight:700;line-height:1.35}
-  .preg{margin:0;font-size:18px;font-weight:600}
-  .opciones{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .opc{font:inherit;cursor:pointer;border:3px solid var(--azul);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left;color:var(--azul)}
-  .opc svg{width:56px;height:56px;flex:none}
-  .opc b{display:block;font-size:20px;font-weight:800}
-  .opc span{font-size:15px;font-weight:600}
-  .opc.p{background:#eef7fc}
-  .opc.a{background:#fdf1f6}
-  .opc:disabled{cursor:default;opacity:.55}
-  .puerta-abre{animation:abre .7s ease forwards;transform-origin:left center}
-  @keyframes abre{to{transform:perspective(400px) rotateY(-70deg)}}
+  .pj{transition:transform 1.8s linear}
+  .pj .t{stroke:var(--azul);stroke-width:5;stroke-linecap:round;fill:none}
+  .ext{transform-box:fill-box;transform-origin:top center}
+  .e1{transform:rotate(12deg)} .e2{transform:rotate(-12deg)}
+  .estrella{transform-box:fill-box;transform-origin:center;animation:pop .7s ease}
+  @keyframes pop{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+  .camina .e1{animation:paso .45s ease-in-out infinite alternate}
+  .camina .e2{animation:paso .45s ease-in-out infinite alternate-reverse}
+  @keyframes paso{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+  .hoja{transform-box:fill-box;transform-origin:left center;transition:transform 1s ease}
+  .hoja.abierta{transform:scaleX(.12)}
+  .trazo{fill:none;stroke:var(--per);stroke-width:8;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 2s linear}
+  .trazo.ver{stroke-dashoffset:0}
+  .celda{fill:var(--area);stroke:var(--areaB);stroke-width:1.5;opacity:0;transition:opacity .25s}
+  .celda.ver{opacity:1}
+
   /* sala final */
-  #vFinal{flex-direction:column;gap:10px}
-  .final-top{display:flex;gap:14px;align-items:flex-start}
-  .final-top .globo{flex:1;text-align:left;font-size:16px}
-  .final-top .globo:after{display:none}
-  .final-top svg.mini{width:58px;height:58px;flex:none}
+  #vFinal{background:#FFF4EE}
+  #vFinal .cont{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px 18px}
+  .final-top{display:flex;gap:12px;align-items:center}
+  .final-top svg{width:50px;height:70px;flex:none}
+  .final-top p{margin:0;font-size:17px;line-height:1.35;font-weight:600}
   .figs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .fig{border:2px solid var(--gris);border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .fig{background:#fff;border:2px solid #F4C9B4;border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
   .fig h3{margin:0;font-size:16px;font-weight:800}
-  .fig svg{width:100%;height:108px}
+  .fig svg{width:100%;height:104px}
   .abajo{display:flex;gap:14px;align-items:stretch}
   .herr{display:flex;flex-direction:column;gap:6px;justify-content:center}
-  .tog{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;cursor:pointer;border-radius:10px;padding:5px 10px}
-  .tog.p{background:#eef7fc}.tog.a{background:#fdf1f6}
+  .tog{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;cursor:pointer;border-radius:10px;padding:5px 10px;background:#f4f6f8}
   .tog input{width:20px;height:20px;accent-color:var(--azul)}
   .candado{flex:1;display:flex;align-items:center;gap:12px;background:var(--azul);color:#fff;border-radius:16px;padding:10px 14px}
-  .candado svg{width:44px;height:52px;flex:none}
-  .candado .txt{font-size:15px;font-weight:600;line-height:1.3;max-width:220px}
+  .candado>svg{width:44px;height:52px;flex:none}
+  .candado .txt{font-size:15px;font-weight:600;line-height:1.3;max-width:230px}
   .digs{display:flex;gap:6px;align-items:flex-end}
   .dig{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700}
   .dig input{width:52px;height:50px;font:inherit;font-size:26px;font-weight:800;text-align:center;border:3px solid #fff;border-radius:10px;color:var(--azul);background:#fff}
   .dig input.ok{border-color:#7fd3b0;background:#e3f4ec}
   .dig input.mal{border-color:#f19a91;background:#fbe9e7}
-  .candado .btn{background:var(--amarillo);border-color:var(--amarillo)}
-  #msjF{min-height:40px;font-size:15px}
-  /* salida */
-  #vSalida{align-items:center;justify-content:center;gap:28px}
-  .quien{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .candado .btn{background:var(--amarillo);border-color:var(--amarillo);font-size:17px}
+  .quien{display:flex;gap:8px;flex-wrap:wrap}
   @media (max-width:760px){
-    .pj{width:130px}.pj svg{width:90px;height:90px}
-    .situ svg{width:100px}.situ p{font-size:18px}
-    .barra h1{font-size:17px}.paso{width:28px;height:34px}
+    .barra h1{font-size:16px}.paso{width:26px;height:32px}
+    .botones{width:150px}.relato p{font-size:16px}
     .candado .txt{display:none}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -102,146 +96,235 @@
 <div class="app">
   <div class="barra">
     <h1>Escape del taller de cajas</h1>
-    <div class="mapa" id="mapa" aria-label="Recorrido: cuatro puertas y el candado final"></div>
+    <div class="mapa" id="mapa"></div>
   </div>
 
-  <!-- INICIO -->
-  <section class="vista activa" id="vInicio" aria-label="Inicio">
-    <div class="pj"><svg viewBox="0 0 120 120" aria-hidden="true" class="pjsvg"></svg></div>
-    <div class="inicio-txt">
-      <h2>¡Pli quedó encerrado en el taller!</h2>
-      <p>Para salir hay que abrir <b>cuatro puertas</b> y un <b>candado</b>. En cada puerta van a encontrar una situación: decidan entre todos si se trata de <b>perímetro</b> o de <b>área</b>.</p>
-      <button class="btn prim" id="empezar">Empezar</button>
-    </div>
-  </section>
-
-  <!-- PUERTAS -->
-  <section class="vista" id="vPuerta" aria-label="Puerta">
-    <div class="pj">
-      <div class="globo" id="globoP" aria-live="polite"></div>
-      <svg viewBox="0 0 120 120" aria-hidden="true" class="pjsvg" id="pjP"></svg>
-    </div>
-    <div class="escena">
-      <p class="etq" id="etqP">Puerta 1 de 4</p>
-      <div class="situ" id="situ"><svg viewBox="0 0 150 110" id="situImg" aria-hidden="true"></svg><p id="situTxt"></p></div>
-      <p class="preg">¿El número que buscamos mide el borde o lo de adentro?</p>
-      <div class="opciones">
-        <button class="opc p" data-r="P"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="8" width="40" height="40" fill="#FFEB99"/><rect x="8" y="8" width="40" height="40" fill="none" stroke="#4AA8D8" stroke-width="6"/></svg><div><b>Perímetro</b><span>mide el borde</span></div></button>
-        <button class="opc a" data-r="A"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="8" width="40" height="40" fill="#FFEB99"/><g fill="#F9C6DC" stroke="#d98bb0"><rect x="10" y="10" width="11" height="11" rx="1.5"/><rect x="22.5" y="10" width="11" height="11" rx="1.5"/><rect x="35" y="10" width="11" height="11" rx="1.5"/><rect x="10" y="22.5" width="11" height="11" rx="1.5"/><rect x="22.5" y="22.5" width="11" height="11" rx="1.5"/><rect x="35" y="22.5" width="11" height="11" rx="1.5"/><rect x="10" y="35" width="11" height="11" rx="1.5"/><rect x="22.5" y="35" width="11" height="11" rx="1.5"/><rect x="35" y="35" width="11" height="11" rx="1.5"/></g><rect x="8" y="8" width="40" height="40" fill="none" stroke="#153244" stroke-width="1.5"/></svg><div><b>Área</b><span>mide lo de adentro</span></div></button>
+  <!-- Pantalla de escena (inicio, puertas y salida) -->
+  <section class="vista activa visible" id="vEscena" aria-live="polite">
+    <div class="escena"><svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid slice" id="dib" role="img" aria-label=""></svg></div>
+    <div class="panel">
+      <div class="relato">
+        <p id="txt"></p>
+        <p class="preg" id="preg"></p>
+        <div class="msj" id="msj" role="status"></div>
       </div>
-      <div class="msj" id="msjP" role="status"></div>
+      <div class="botones" id="botones"></div>
     </div>
   </section>
 
-  <!-- SALA FINAL -->
+  <!-- Sala final -->
   <section class="vista" id="vFinal" aria-label="Sala final: mismo borde, distinto espacio">
-    <div class="final-top">
-      <svg viewBox="0 0 120 120" aria-hidden="true" class="pjsvg mini"></svg>
-      <div class="globo"><b>Última sala: mismo borde, distinto espacio.</b> Las tres figuras tienen el mismo perímetro: 12 lados de cuadradito. El código del candado se forma con el <b>área</b> de cada figura, en orden: A, B y C.</div>
-    </div>
-    <div class="figs" id="figs"></div>
-    <div class="abajo">
-      <div class="herr">
-        <label class="tog p"><input type="checkbox" id="vBorde"> Marcar el borde</label>
-        <label class="tog a"><input type="checkbox" id="vAdentro"> Pintar lo de adentro</label>
+    <div class="cont">
+      <div class="final-top">
+        <svg viewBox="-34 -152 68 156" aria-hidden="true" class="mini"></svg>
+        <p><b>Última sala: mismo borde, distinto espacio.</b> Las tres figuras tienen el mismo perímetro: 12 lados de cuadradito. El código del candado se forma con el <b>área</b> de cada figura, en orden: A, B y C.</p>
       </div>
-      <div class="candado">
-        <svg viewBox="0 0 44 52" aria-hidden="true"><path d="M11 22V15a11 11 0 0 1 22 0v7" fill="none" stroke="#FFCC00" stroke-width="5" id="arco"/><rect x="4" y="22" width="36" height="27" rx="5" fill="#FFCC00"/><circle cx="22" cy="33" r="4" fill="#153244"/><rect x="20" y="34" width="4" height="9" rx="2" fill="#153244"/></svg>
-        <span class="txt">Escriban el área de cada figura.</span>
-        <div class="digs">
-          <label class="dig">A<input id="d0" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Área de la figura A"></label>
-          <label class="dig">B<input id="d1" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Área de la figura B"></label>
-          <label class="dig">C<input id="d2" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Área de la figura C"></label>
+      <div class="figs" id="figs"></div>
+      <div class="abajo">
+        <div class="herr">
+          <label class="tog"><input type="checkbox" id="vBorde"> Marcar el borde</label>
+          <label class="tog"><input type="checkbox" id="vAdentro"> Pintar lo de adentro</label>
         </div>
-        <button class="btn" id="abrir">Abrir</button>
+        <div class="candado">
+          <svg viewBox="0 0 44 52" aria-hidden="true"><path d="M11 22V15a11 11 0 0 1 22 0v7" fill="none" stroke="#FFCC00" stroke-width="5" id="arco"/><rect x="4" y="22" width="36" height="27" rx="5" fill="#FFCC00"/><circle cx="22" cy="33" r="4" fill="#153244"/><rect x="20" y="34" width="4" height="9" rx="2" fill="#153244"/></svg>
+          <span class="txt">Escriban el área de cada figura.</span>
+          <div class="digs">
+            <label class="dig">A<input id="d0" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Área de la figura A"></label>
+            <label class="dig">B<input id="d1" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Área de la figura B"></label>
+            <label class="dig">C<input id="d2" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Área de la figura C"></label>
+          </div>
+          <button class="btn" id="abrir">Abrir</button>
+        </div>
       </div>
-    </div>
-    <div class="msj" id="msjF" role="status"></div>
-  </section>
-
-  <!-- SALIDA -->
-  <section class="vista" id="vSalida" aria-label="Salida">
-    <div class="pj"><svg viewBox="0 0 120 120" aria-hidden="true" class="pjsvg salta"></svg></div>
-    <div class="inicio-txt">
-      <h2>¡Pli salió del taller!</h2>
-      <p>Las tres figuras tienen el <b>mismo borde</b>, pero no ocupan el mismo espacio.</p>
-      <p id="pqTxt"><b>¿Cuál ocupa más lugar?</b></p>
-      <div class="quien" id="quien">
-        <button class="btn" data-f="0">Figura A</button><button class="btn" data-f="1">Figura B</button><button class="btn" data-f="2">Figura C</button>
-      </div>
-      <div class="msj" id="msjS" role="status" style="margin-top:10px"></div>
-      <button class="btn prim" id="otraVez" style="margin-top:6px">Jugar otra vez</button>
+      <div class="msj" id="msjF" role="status"></div>
     </div>
   </section>
 </div>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};
-  // ---------- personaje (figura de papel plegado) ----------
-  var PJ='<polygon points="60,12 104,58 60,104 16,58" fill="#FFEB99" stroke="#153244" stroke-width="3" stroke-linejoin="round"/>'+
-    '<polyline points="16,58 104,58" fill="none" stroke="#153244" stroke-width="2" stroke-dasharray="5 4"/>'+
-    '<polyline points="60,12 60,104" fill="none" stroke="#153244" stroke-width="2" stroke-dasharray="5 4"/>'+
-    '<polygon points="60,12 104,58 60,58" fill="#F9C6DC" opacity=".8"/>'+
-    '<circle cx="46" cy="74" r="5" fill="#153244"/><circle cx="74" cy="74" r="5" fill="#153244"/>'+
-    '<path d="M50 88 Q60 95 70 88" fill="none" stroke="#153244" stroke-width="3" stroke-linecap="round"/>'+
-    '<line x1="30" y1="104" x2="26" y2="116" stroke="#153244" stroke-width="3" stroke-linecap="round"/><line x1="90" y1="104" x2="94" y2="116" stroke="#153244" stroke-width="3" stroke-linecap="round"/>';
-  document.querySelectorAll('.pjsvg').forEach(function(s){ s.innerHTML=PJ; });
+  var AZ='#153244', SUP='#FFEB99';
+  var PISO=222;
 
-  // ---------- puertas ----------
-  var CEL='#4AA8D8', ROSA='#F9C6DC', ROSAB='#d98bb0', SUP='#FFEB99', AZ='#153244';
-  function imgTapa(){ return '<rect x="25" y="15" width="100" height="80" rx="4" fill="'+SUP+'" stroke="'+AZ+'" stroke-width="2"/><rect x="21" y="11" width="108" height="88" rx="7" fill="none" stroke="'+CEL+'" stroke-width="6" stroke-dasharray="14 6"/>'; }
-  function imgBase(){ var s='<rect x="35" y="15" width="80" height="80" fill="'+SUP+'" stroke="'+AZ+'" stroke-width="2"/>'; for(var i=0;i<4;i++)for(var j=0;j<4;j++) if(i+j<5) s+='<rect x="'+(37+i*19.5)+'" y="'+(17+j*19.5)+'" width="17" height="17" rx="2" fill="'+ROSA+'" stroke="'+ROSAB+'"/>'; return s; }
-  function imgTarj(){ var s='<rect x="20" y="15" width="110" height="80" fill="'+SUP+'" stroke="'+AZ+'" stroke-width="2"/>'; [[24,19],[77,19],[24,57]].forEach(function(p){ s+='<rect x="'+p[0]+'" y="'+p[1]+'" width="49" height="34" rx="3" fill="'+ROSA+'" stroke="'+ROSAB+'" stroke-width="1.5"/>'; }); return s+'<text x="101" y="80" font-size="22" font-weight="800" fill="'+AZ+'" text-anchor="middle" font-family="Archivo,Arial">?</text>'; }
-  function imgGuarda(){ var s='<rect x="20" y="15" width="110" height="80" fill="'+SUP+'" stroke="'+AZ+'" stroke-width="2"/>'; for(var x=20;x<130;x+=11){ s+='<circle cx="'+(x+5.5)+'" cy="15" r="4" fill="'+CEL+'"/><circle cx="'+(x+5.5)+'" cy="95" r="4" fill="'+CEL+'"/>'; } for(var y=26;y<95;y+=11){ s+='<circle cx="20" cy="'+y+'" r="4" fill="'+CEL+'"/><circle cx="130" cy="'+y+'" r="4" fill="'+CEL+'"/>'; } return s; }
-  var PUERTAS=[
-    {t:'Pli quiere rodear la tapa de una caja con cinta. ¿Cuánta cinta necesita?', r:'P', img:imgTapa,
-     ok:'¡Bien! La cinta recorre el borde: es un perímetro.'},
-    {t:'Pli quiere forrar la base de la caja con cuadraditos de papel. ¿Cuántos cuadraditos necesita?', r:'A', img:imgBase,
-     ok:'¡Bien! Los cuadraditos cubren todo lo de adentro: es un área.'},
-    {t:'Pli quiere saber cuántas tarjetas entran, sin encimarse, en la base de la caja.', r:'A', img:imgTarj,
-     ok:'¡Bien! Las tarjetas ocupan lo de adentro: es un área.'},
-    {t:'Pli quiere pegar una guarda alrededor de la tapa. ¿Cuánta guarda necesita?', r:'P', img:imgGuarda,
-     ok:'¡Bien! La guarda va por el borde: es un perímetro.'}
+  // ---------- dibujos ----------
+  function persona(){ // pies en (0,0); cabeza de papel plegado, cuerpo de líneas
+    return '<line class="t ext e1" x1="0" y1="-50" x2="0" y2="0"/><line class="t ext e2" x1="0" y1="-50" x2="0" y2="0"/>'+
+      '<path class="t" d="M3 -94 Q10 -72 0 -50"/>'+
+      '<line class="t ext e2" x1="5" y1="-84" x2="5" y2="-46"/><line class="t ext e1" x1="5" y1="-84" x2="5" y2="-46"/>'+
+      '<g transform="translate(2,-120)">'+
+        '<polygon points="0,-26 26,0 0,26 -26,0" fill="#FFEB99" stroke="#153244" stroke-width="3" stroke-linejoin="round"/>'+
+        '<polygon points="0,-26 26,0 0,0" fill="#F9C6DC" opacity=".85"/>'+
+        '<line x1="-26" y1="0" x2="26" y2="0" stroke="#153244" stroke-width="1.6" stroke-dasharray="4 3"/>'+
+        '<line x1="0" y1="-26" x2="0" y2="26" stroke="#153244" stroke-width="1.6" stroke-dasharray="4 3"/>'+
+        '<polygon points="0,-26 26,0 0,26 -26,0" fill="none" stroke="#153244" stroke-width="3" stroke-linejoin="round"/>'+
+        '<circle cx="-8" cy="8" r="3.2" fill="#153244"/><circle cx="8" cy="8" r="3.2" fill="#153244"/>'+
+        '<path d="M-6 15 Q0 19 6 15" fill="none" stroke="#153244" stroke-width="2.2" stroke-linecap="round"/>'+
+      '</g>';
+  }
+  var TEMAS=[
+    {pared:'#FFF1D6',piso:'#F4C98E',veta:'#E5B26F',puerta:'#F08A4B',marco:'#FFD9B8',panel:'#FFF8EC'}, // inicio y salida
+    {pared:'#FFE4D3',piso:'#E9B48F',veta:'#D99B72',puerta:'#E8603C',marco:'#FFCDB5',panel:'#FFF4EE'},
+    {pared:'#DDF4EA',piso:'#A8D9C2',veta:'#8CC6AB',puerta:'#2F9C78',marco:'#BFE9D6',panel:'#F1FBF6'},
+    {pared:'#ECE6FF',piso:'#C9BDF0',veta:'#B3A4E6',puerta:'#7357C9',marco:'#D9CFFF',panel:'#F7F4FF'},
+    {pared:'#EEF7D9',piso:'#C9E29A',veta:'#B3D07E',puerta:'#5E9A2E',marco:'#DCEFB8',panel:'#F7FCEE'}
   ];
-  var AYUDA='Pensalo otra vez: ¿se recorre el borde o se cubre todo lo de adentro?';
-  var n=0, bloqueo=false;
+  var T=TEMAS[0];
+  function cuarto(){
+    return '<rect x="0" y="0" width="1000" height="'+PISO+'" fill="'+T.pared+'"/>'+
+      '<g fill="'+T.marco+'" opacity=".7"><circle cx="90" cy="50" r="18"/><circle cx="150" cy="80" r="10"/><rect x="560" y="26" width="70" height="40" rx="8"/><rect x="650" y="40" width="40" height="26" rx="6"/></g>'+
+      '<rect x="0" y="'+PISO+'" width="1000" height="'+(260-PISO)+'" fill="'+T.piso+'"/>'+
+      '<line x1="0" y1="'+PISO+'" x2="1000" y2="'+PISO+'" stroke="'+AZ+'" stroke-width="3"/>'+
+      '<g stroke="'+T.veta+'" stroke-width="2">'+[60,140,220,300].map(function(x){return '<line x1="'+x+'" y1="'+(PISO+4)+'" x2="'+(x-40)+'" y2="260"/>';}).join('')+
+      [520,600,680,760].map(function(x){return '<line x1="'+x+'" y1="'+(PISO+4)+'" x2="'+(x+40)+'" y2="260"/>';}).join('')+'</g>';
+  }
+  function puerta(num,abierta){
+    var x=830,y=62,w=110,h=PISO-62;
+    var s='<rect x="'+(x-8)+'" y="'+(y-8)+'" width="'+(w+16)+'" height="'+(h+8)+'" fill="'+T.marco+'" stroke="'+AZ+'" stroke-width="3"/>'+
+      '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(abierta?'#dff1fb':'#2a4a5e')+'"/>';
+    if(abierta) s+='<circle cx="'+(x+80)+'" cy="'+(y+36)+'" r="16" fill="#FFCC00"/><path d="M'+x+' '+(y+h-30)+' Q'+(x+55)+' '+(y+h-55)+' '+(x+w)+' '+(y+h-34)+' L'+(x+w)+' '+(y+h)+' L'+x+' '+(y+h)+'Z" fill="#bfe6c9"/>';
+    s+='<g class="hoja" id="hoja"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+T.puerta+'" stroke="'+AZ+'" stroke-width="3"/>'+
+      '<rect x="'+(x+16)+'" y="'+(y+16)+'" width="'+(w-32)+'" height="'+(h/2-26)+'" fill="#fff" fill-opacity=".85" stroke="'+AZ+'" stroke-width="2"/>'+
+      '<rect x="'+(x+16)+'" y="'+(y+h/2)+'" width="'+(w-32)+'" height="'+(h/2-16)+'" fill="#fff" fill-opacity=".25" stroke="'+AZ+'" stroke-width="2"/>'+
+      '<circle cx="'+(x+w-16)+'" cy="'+(y+h/2+4)+'" r="6" fill="#FFCC00" stroke="'+AZ+'" stroke-width="2"/>'+
+      (num?'<text x="'+(x+w/2)+'" y="'+(y+h/2-20)+'" text-anchor="middle" font-family="Archivo,Arial" font-weight="800" font-size="34" fill="'+AZ+'">'+num+'</text>':'')+'</g>';
+    return s;
+  }
+  function grilla(x0,y0,cols,filas,ancho,alto,skew){ // celdas sobre un rectángulo, con perspectiva opcional
+    var s='', k=0, cw=ancho/cols, ch=alto/filas;
+    for(var f=0;f<filas;f++) for(var c=0;c<cols;c++){
+      var ax=x0+c*cw+skew*(f*ch)/alto, ay=y0+f*ch;
+      var pts=[[ax+3,ay+3],[ax+cw-3,ay+3],[ax+cw-3+skew*ch/alto,ay+ch-3],[ax+3+skew*ch/alto,ay+ch-3]].map(function(p){return p.join(',');}).join(' ');
+      s+='<polygon class="celda" points="'+pts+'" style="transition-delay:'+(k*0.12)+'s"/>'; k++;
+    }
+    return s;
+  }
+  // objetos de cada puerta (dibujo neutro; el color aparece recién al resolver)
+  var OBJ=[
+    function(){ // caja con tapa y rollo de cinta
+      return '<polygon points="400,110 640,110 600,140 360,140" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
+        '<rect x="360" y="140" width="240" height="82" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
+        '<polygon points="600,140 640,110 640,192 600,222" fill="#eef1f4" stroke="'+AZ+'" stroke-width="3"/>'+
+        '<polygon class="trazo" pathLength="100" points="400,110 640,110 600,140 360,140"/>'+
+        '<g transform="translate(700,196)"><ellipse cx="0" cy="0" rx="30" ry="26" fill="#fff" stroke="'+AZ+'" stroke-width="3"/><ellipse cx="0" cy="0" rx="12" ry="10" fill="none" stroke="'+AZ+'" stroke-width="3"/><path d="M28 8 L70 26" stroke="'+AZ+'" stroke-width="3"/></g>';
+    },
+    function(){ // pozo en el piso y pila de baldosas
+      return '<polygon points="480,228 700,228 670,256 450,256" fill="#56697a" stroke="'+AZ+'" stroke-width="3"/>'+
+        '<g>'+grilla(480,228,4,2,220,28,-30)+'</g>'+
+        '<g transform="translate(330,'+PISO+')">'+[0,1,2,3].map(function(i){return '<polygon points="-34,'+(-14-i*14)+' 34,'+(-14-i*14)+' 44,'+(-i*14)+' -44,'+(-i*14)+'" fill="#fff" stroke="'+AZ+'" stroke-width="2.5"/>';}).join('')+'</g>';
+    },
+    function(){ // cartel en la pared y tira de guarda
+      return '<line x1="500" y1="20" x2="450" y2="60" stroke="'+AZ+'" stroke-width="2"/><line x1="500" y1="20" x2="610" y2="60" stroke="'+AZ+'" stroke-width="2"/>'+
+        '<rect x="430" y="60" width="200" height="110" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
+        '<path d="M470 115 H580 M555 92 L585 115 L555 138" fill="none" stroke="'+AZ+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+
+        '<rect class="trazo" pathLength="100" x="430" y="60" width="200" height="110"/>'+
+        '<g transform="translate(350,'+PISO+')"><rect x="-30" y="-40" width="60" height="40" fill="#fff" stroke="'+AZ+'" stroke-width="2.5"/><path d="M-30 -20 l10 -10 l10 10 l10 -10 l10 10 l10 -10 l10 10" fill="none" stroke="'+AZ+'" stroke-width="2.5"/></g>';
+    },
+    function(){ // mesa con bandeja y tarjetas
+      return '<rect x="400" y="150" width="300" height="12" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
+        '<line x1="420" y1="162" x2="420" y2="'+PISO+'" stroke="'+AZ+'" stroke-width="5"/><line x1="680" y1="162" x2="680" y2="'+PISO+'" stroke="'+AZ+'" stroke-width="5"/>'+
+        '<polygon points="470,100 670,100 640,146 440,146" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
+        '<g>'+grilla(470,100,3,2,200,46,-30)+'</g>'+
+        '<g transform="translate(340,'+PISO+')"><rect x="-30" y="-36" width="54" height="34" rx="3" fill="#fff" stroke="'+AZ+'" stroke-width="2.5" transform="rotate(-8)"/><rect x="-26" y="-30" width="54" height="34" rx="3" fill="#fff" stroke="'+AZ+'" stroke-width="2.5"/></g>';
+    }
+  ];
+  var PUERTAS=[
+    {t:'Pli llegó a la primera puerta. El cartel dice que, para abrirla, tiene que rodear con cinta toda la tapa de la caja.',
+     p:'Para cortar la cinta justa, ¿qué tiene que medir Pli?', r:'P', ok:'¡Bien! La cinta recorre todo el borde de la tapa: Pli necesita el perímetro.'},
+    {t:'Frente a la segunda puerta hay un pozo en el piso. Para cruzar, Pli tiene que taparlo con baldosas iguales, sin dejar huecos.',
+     p:'Para saber cuántas baldosas necesita, ¿qué tiene que medir Pli?', r:'A', ok:'¡Bien! Las baldosas cubren todo lo de adentro del pozo: Pli necesita el área.'},
+    {t:'La tercera puerta se abre si Pli pega una guarda alrededor del cartel de la pared.',
+     p:'Para saber cuánta guarda necesita, ¿qué tiene que medir Pli?', r:'P', ok:'¡Bien! La guarda va por todo el contorno del cartel: Pli necesita el perímetro.'},
+    {t:'La llave de la cuarta puerta aparece si Pli llena el fondo de la bandeja con tarjetas iguales, sin encimarlas.',
+     p:'Para saber cuántas tarjetas entran, ¿qué tiene que medir Pli?', r:'A', ok:'¡Bien! Las tarjetas ocupan todo el fondo de la bandeja: Pli necesita el área.'}
+  ];
+  var AYUDA='Imaginen lo que va a hacer Pli: ¿recorrer el borde o cubrir todo lo de adentro?';
 
+  // ---------- estado ----------
+  var etapa=0; // 0 inicio, 1-4 puertas, 5 sala final, 6 salida
   function mapa(){
     var h='';
     for(var i=0;i<5;i++){
-      var cls='paso'+(i===4?' final':'')+(i<n?' abierta':'')+(i===n?' actual':'');
-      h+=(i?'<span class="linea"></span>':'')+'<span class="'+cls+'" aria-label="'+(i<4?'Puerta '+(i+1):'Candado')+(i<n?' abierta':'')+'">'+(i<4?(i+1):'🔒')+'</span>';
+      var abierta=etapa-1>i || etapa===6, actual=etapa-1===i;
+      h+=(i?'<span class="linea"></span>':'')+'<span class="paso'+(i===4?' final':'')+(abierta?' abierta':'')+(actual?' actual':'')+'" aria-label="'+(i<4?'Puerta '+(i+1):'Candado')+(abierta?' abierta':'')+'">'+(abierta?'★':(i<4?(i+1):'🔒'))+'</span>';
     }
     $('mapa').innerHTML=h;
   }
-  function ver(id){ ['vInicio','vPuerta','vFinal','vSalida'].forEach(function(v){ $(v).classList.toggle('activa',v===id); }); }
-  function puerta(){
-    var p=PUERTAS[n]; mapa(); bloqueo=false;
-    $('etqP').textContent='Puerta '+(n+1)+' de 4';
-    $('situImg').innerHTML=p.img(); $('situImg').classList.remove('puerta-abre');
-    $('situTxt').textContent=p.t;
-    $('globoP').textContent=['¡Ayúdenme a abrir esta puerta!','Vamos por la segunda.','¡Ya casi!','La última puerta antes del candado.'][n];
-    $('msjP').className='msj'; $('msjP').textContent='';
-    document.querySelectorAll('.opc').forEach(function(b){ b.disabled=false; });
+  function mostrar(id,fn){
+    var actual=document.querySelector('.vista.activa');
+    actual.classList.remove('visible');
+    setTimeout(function(){
+      actual.classList.remove('activa'); fn&&fn();
+      var v=$(id); v.classList.add('activa'); void v.offsetWidth; v.classList.add('visible');
+    },450);
   }
-  document.querySelectorAll('.opc').forEach(function(b){
-    b.addEventListener('click',function(){
-      if(bloqueo) return; var p=PUERTAS[n];
-      if(b.getAttribute('data-r')===p.r){
-        bloqueo=true; document.querySelectorAll('.opc').forEach(function(x){ x.disabled=true; });
-        $('msjP').className='msj ok'; $('msjP').textContent=p.ok;
-        $('globoP').textContent='¡Se abrió!';
-        var pj=$('pjP'); pj.classList.remove('salta'); void pj.offsetWidth; pj.classList.add('salta');
-        $('situImg').classList.add('puerta-abre');
-        setTimeout(function(){ n++; if(n<4) puerta(); else { mapa(); ver('vFinal'); $('d0').focus(); } },1800);
-      } else {
-        $('msjP').className='msj mal'; $('msjP').textContent=AYUDA;
-      }
-    });
-  });
-  $('empezar').addEventListener('click',function(){ n=0; ver('vPuerta'); puerta(); });
+  function botones(lista){
+    var c=$('botones'); c.innerHTML='';
+    lista.forEach(function(b){ var e=document.createElement('button'); e.className='btn'+(b.prim?' prim':''); e.textContent=b.t; e.addEventListener('click',b.f); c.appendChild(e); });
+    return c.querySelectorAll('button');
+  }
+  function caminar(x,cb){
+    var pj=$('pj'); pj.classList.add('camina'); pj.style.transform='translate('+x+'px,'+PISO+'px) scale(1.4)';
+    setTimeout(function(){ pj.classList.remove('camina'); cb&&cb(); },1850);
+  }
+  function escena(contenido,num,abierta,label){
+    T=TEMAS[num||0]; $('vEscena').querySelector('.panel').style.background=T.panel;
+    $('dib').setAttribute('aria-label',label);
+    $('dib').innerHTML=cuarto()+contenido+puerta(num,abierta)+'<g class="pj" id="pj" style="transform:translate(-80px,'+PISO+'px) scale(1.4)">'+persona()+'</g>';
+  }
+  function texto(t,p){ $('txt').textContent=t; $('preg').textContent=p||''; $('msj').className='msj'; $('msj').textContent=''; }
+
+  function inicio(){
+    etapa=0; mapa();
+    escena('',null,false,'Pli, un personaje dibujado con líneas, dentro de un taller con una puerta cerrada');
+    texto('Pli quedó encerrado en el taller de cajas. Para salir tiene que abrir cuatro puertas y un candado. En cada sala, lean la situación y decidan qué tiene que medir Pli: el perímetro, que es la medida del contorno, o el área, que dice cuántas veces entra una unidad en una superficie. Por cada acierto ganan una estrella.','¿Lo ayudan a escapar?');
+    botones([{t:'Empezar',prim:true,f:function(){ mostrar('vEscena',function(){ irPuerta(0); }); }}]);
+    setTimeout(function(){ caminar(220); },300);
+  }
+  function irPuerta(i){
+    etapa=i+1; mapa(); var P=PUERTAS[i];
+    escena(OBJ[i](),i+1,false,'Puerta '+(i+1)+'. '+P.t);
+    texto(P.t,P.p);
+    var bs=botones([{t:'Perímetro',f:function(){resp('P');}},{t:'Área',f:function(){resp('A');}}]);
+    bs.forEach(function(b){ b.disabled=true; });
+    setTimeout(function(){ caminar(i===1?250:220,function(){ bs.forEach(function(b){ b.disabled=false; }); bs[0].focus(); }); },300);
+    function resp(r){
+      if(r!==P.r){ $('msj').className='msj mal'; $('msj').textContent=AYUDA; return; }
+      $('msj').className='msj ok'; $('msj').textContent=P.ok+' ¡Puerta '+(i+1)+' desbloqueada: ganaron una estrella!';
+      $('dib').querySelectorAll('.trazo,.celda').forEach(function(e){ e.classList.add('ver'); });
+      $('dib').insertAdjacentHTML('beforeend','<g transform="translate(885,30)"><polygon class="estrella" points="0,-26 7.6,-8 27,-8 11.5,4 17,24 0,12 -17,24 -11.5,4 -27,-8 -7.6,-8" fill="#FFCC00" stroke="#153244" stroke-width="2.5" stroke-linejoin="round"/></g>');
+      etapa=i+2; mapa(); $('mapa').querySelectorAll('.paso')[i+1].classList.remove('actual');
+      botones([{t:i<3?'Pasar a la sala '+(i+2)+' →':'Ir al candado →',prim:true,f:function(){
+        this.disabled=true; $('hoja').classList.add('abierta');
+        setTimeout(function(){ caminar(885,function(){ $('pj').style.opacity=0; mostrar(i<3?'vEscena':'vFinal',function(){ if(i<3) irPuerta(i+1); else irFinal(); }); }); },700);
+      }}])[0].focus();
+    }
+  }
+  function irFinal(){
+    etapa=5; mapa(); setTimeout(function(){ $('d0').focus(); },500);
+  }
+  function salida(){
+    etapa=6; mapa();
+    escena('',null,true,'Pli sale del taller por la puerta abierta');
+    texto('¡Pli salió del taller! Las tres figuras tenían el mismo borde, pero no ocupaban el mismo espacio.','¿Cuál ocupa más lugar?');
+    botones([{t:'Figura A',f:function(){q(0);}},{t:'Figura B',f:function(){q(1);}},{t:'Figura C',f:function(){q(2);}}]);
+    $('hoja').classList.add('abierta');
+    setTimeout(function(){ caminar(885,function(){ $('pj').style.opacity=0; }); },400);
+    function q(f){
+      if(f===1){ $('msj').className='msj ok'; $('msj').textContent='¡Sí! La figura B ocupa 9 cuadraditos: con el mismo perímetro, es la que tiene más área. ¡Completaron el escape con 5 estrellas!';
+        botones([{t:'Jugar otra vez',prim:true,f:reiniciar}]); }
+      else { $('msj').className='msj mal'; $('msj').textContent='Comparen los números del código: ¿cuál es el más grande?'; }
+    }
+  }
+  function reiniciar(){
+    [0,1,2].forEach(function(k){ $('d'+k).value=''; $('d'+k).classList.remove('ok','mal'); });
+    ['vBorde','vAdentro'].forEach(function(id){ $(id).checked=false; $(id).dispatchEvent(new Event('change')); });
+    $('arco').setAttribute('d','M11 22V15a11 11 0 0 1 22 0v7'); $('msjF').className='msj'; $('msjF').textContent='';
+    mostrar('vEscena',inicio);
+  }
 
   // ---------- sala final ----------
+  document.querySelector('svg.mini').innerHTML='<g class="pj">'+persona()+'</g>';
+  var ROSA='#F9C6DC', ROSAB='#d98bb0', CEL='#4AA8D8';
   var FIGS=[{n:'Figura A',w:4,h:2},{n:'Figura B',w:3,h:3},{n:'Figura C',w:5,h:1}];
   var cont=$('figs'), U=24;
   FIGS.forEach(function(f){
@@ -277,25 +360,10 @@
     if(bien<3){ m.className='msj mal'; m.textContent='El candado no se abre. Revisen los números en rojo: pueden usar «Pintar lo de adentro» para contar los cuadraditos.'; return; }
     m.className='msj ok'; m.textContent='¡Clic! El candado se abrió.';
     $('arco').setAttribute('d','M11 22V15a11 11 0 0 1 22 0v-4');
-    n=5; mapa();
-    setTimeout(function(){ ver('vSalida'); $('msjS').className='msj'; $('msjS').textContent=''; },1400);
+    setTimeout(function(){ mostrar('vEscena',salida); },1400);
   });
 
-  // ---------- salida ----------
-  document.querySelectorAll('#quien button').forEach(function(b){
-    b.addEventListener('click',function(){
-      var f=+b.getAttribute('data-f'), m=$('msjS');
-      if(f===1){ m.className='msj ok'; m.textContent='¡Sí! La figura B ocupa 9 cuadraditos: es la que tiene más área, con el mismo perímetro.'; }
-      else { m.className='msj mal'; m.textContent='Comparen las áreas del código: ¿cuál es el número más grande?'; }
-    });
-  });
-  $('otraVez').addEventListener('click',function(){
-    n=0; [0,1,2].forEach(function(k){ $('d'+k).value=''; $('d'+k).classList.remove('ok','mal'); });
-    ['vBorde','vAdentro'].forEach(function(id){ $(id).checked=false; $(id).dispatchEvent(new Event('change')); });
-    $('arco').setAttribute('d','M11 22V15a11 11 0 0 1 22 0v7'); $('msjF').className='msj'; $('msjF').textContent='';
-    mapa(); ver('vInicio');
-  });
-  mapa();
+  inicio();
 })();
 </script>
 </body>
