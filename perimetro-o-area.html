@@ -246,7 +246,7 @@
   var cont=$('figs'), U=24;
   FIGS.forEach(function(f){
     f.A=f.w*f.h;
-    var gx=7,gy=4, ox=(gx-f.w)/2*U+8, oy=(gy-f.h)/2*U+8, s='';
+    var gx=7,gy=4, ox=Math.floor((gx-f.w)/2)*U+8, oy=Math.floor((gy-f.h)/2)*U+8, s='';
     s+='<svg viewBox="0 0 '+(gx*U+16)+' '+(gy*U+16)+'" role="img" aria-label="'+f.n+': '+f.w+' por '+f.h+' cuadraditos">';
     for(var i=0;i<=gx;i++) s+='<line x1="'+(8+i*U)+'" y1="8" x2="'+(8+i*U)+'" y2="'+(8+gy*U)+'" stroke="#dbe3e8"/>';
     for(var j=0;j<=gy;j++) s+='<line x1="8" y1="'+(8+j*U)+'" x2="'+(8+gx*U)+'" y2="'+(8+j*U)+'" stroke="#dbe3e8"/>';
