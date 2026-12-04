@@ -12,7 +12,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;background:transparent}
   body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
-  .app{max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .app{position:relative;max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
   .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 16px;min-height:56px;flex:none}
   .barra h1{margin:0;font-size:21px;font-weight:800}
   .mapa{display:flex;align-items:center;gap:6px}
@@ -33,7 +33,8 @@
   .relato p{margin:0;font-size:18px;line-height:1.38}
   .relato .preg{font-weight:800}
   .botones{flex:none;display:flex;flex-direction:column;gap:10px;width:240px}
-  .btn{font:inherit;font-size:18px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:12px;padding:10px 18px;cursor:pointer}
+  .btn{font:inherit;font-size:18px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:12px;padding:8px 16px;cursor:pointer}
+  .btn.pista{font-size:15px;padding:5px 12px;border-style:dashed;background:transparent}
   .btn.prim{background:var(--azul);color:#fff}
   .btn:hover:not(:disabled){background:#eef3f6}
   .btn.prim:hover{background:#21465c}
@@ -42,6 +43,35 @@
   .msj:empty{display:none}
   .msj.ok{background:#e3f4ec;color:var(--ok)}
   .msj.mal{background:#fbe9e7;color:var(--mal)}
+  .panel.compacto .relato p{font-size:16px}
+  .panel.compacto .relato{gap:6px}
+  .msj.info{background:#e8f4fb;color:#214961}
+  .der{display:flex;align-items:center;gap:12px}
+  .tool{font:inherit;font-size:15px;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .tool:hover{background:rgba(255,255,255,.22)}
+  .tool .punto{width:9px;height:9px;border-radius:50%;background:var(--amarillo);display:none}
+  .tool.nuevo .punto{display:inline-block;animation:late 1.2s infinite}
+  @keyframes late{50%{transform:scale(1.5);opacity:.5}}
+  .escena{position:relative}
+  .tip{position:absolute;left:12px;top:10px;max-width:420px;background:rgba(21,50,68,.92);color:#fff;border-radius:10px;padding:6px 12px;font-size:15px;font-weight:600;line-height:1.3;opacity:0;transition:opacity .25s;pointer-events:none}
+  .tip.ver{opacity:1}
+  .obj{cursor:pointer}
+  .obj:hover,.obj:focus{filter:drop-shadow(0 0 6px rgba(255,204,0,.9));outline:none}
+  .celda-click{cursor:pointer}
+  .ojo{transform-box:fill-box;transform-origin:center;animation:parpadeo 4.2s infinite}
+  @keyframes parpadeo{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+  .modal-bg{position:absolute;inset:0;background:rgba(15,35,48,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .modal-bg.abierto{display:flex}
+  .modal{background:#fff;border:3px solid var(--azul);border-radius:18px;width:100%;max-width:560px;max-height:440px;overflow:auto;padding:16px 20px}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;border-bottom:2px dashed #cfd8df;padding-bottom:8px;margin-bottom:12px}
+  .modal-head h2{margin:0;font-size:21px;font-weight:800}
+  .cerrar{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:10px;padding:5px 12px;cursor:pointer}
+  .nota{display:flex;gap:12px;align-items:center;border:2px solid #e3e9ee;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+  .nota.bloq{background:#f4f6f8;border-style:dashed;opacity:.7}
+  .nota svg{width:46px;height:46px;flex:none}
+  .nota h3{margin:0 0 3px;font-size:17px;font-weight:800}
+  .nota p{margin:0;font-size:16px;line-height:1.35}
+  #confeti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
 
   /* personaje */
   .pj{transition:transform 1.8s linear}
@@ -95,6 +125,13 @@
   .cand{background:var(--azul);color:#fff;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;align-items:center}
   .cand .digs{gap:8px}
   .cand .btn{background:var(--amarillo);border-color:var(--amarillo);width:100%;padding:7px}
+  @media (max-width:900px){
+    .escena{height:222px}
+    .relato p,.panel.compacto .relato p{font-size:16px}
+    .botones{width:200px}
+    .btn{font-size:16px}
+    .msj{font-size:15px}
+  }
   @media (max-width:760px){
     .barra h1{font-size:16px}.paso{width:26px;height:32px}
     .botones{width:150px}.relato p{font-size:16px}
@@ -105,14 +142,18 @@
 </head>
 <body>
 <div class="app">
+  <canvas id="confeti" aria-hidden="true"></canvas>
   <div class="barra">
     <h1>Escape del taller de cajas</h1>
-    <div class="mapa" id="mapa"></div>
+    <div class="der">
+      <button class="tool" id="btnCuaderno" type="button">Cuaderno de Pli <span class="punto" aria-hidden="true"></span></button>
+      <div class="mapa" id="mapa"></div>
+    </div>
   </div>
 
   <!-- Pantalla de escena (inicio, puertas y salida) -->
   <section class="vista activa visible" id="vEscena" aria-live="polite">
-    <div class="escena"><svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid slice" id="dib" role="img" aria-label=""></svg></div>
+    <div class="escena"><svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid slice" id="dib" role="img" aria-label=""></svg><div class="tip" id="tip" role="status"></div></div>
     <div class="panel">
       <div class="relato">
         <p id="txt"></p>
@@ -123,6 +164,12 @@
     </div>
   </section>
 
+  <div class="modal-bg" id="modal" role="dialog" aria-modal="true" aria-labelledby="tituloCuaderno">
+    <div class="modal">
+      <div class="modal-head"><h2 id="tituloCuaderno">Cuaderno de Pli</h2><button class="cerrar" id="cerrarCuaderno" type="button">Cerrar</button></div>
+      <div id="notas"></div>
+    </div>
+  </div>
 </div>
 <script>
 (function(){
@@ -132,7 +179,7 @@
 
   // ---------- dibujos ----------
   function persona(){ // pies en (0,0); cabeza de papel plegado, cuerpo de líneas
-    return '<g class="cuerpo">'+
+    return '<ellipse cx="0" cy="2" rx="20" ry="5" fill="rgba(21,50,68,.15)"/><g class="cuerpo">'+
       '<line class="t ext e1 atras" x1="2" y1="-77" x2="2" y2="-46"/>'+
       '<line class="t ext e2 atras" x1="0" y1="-44" x2="0" y2="0"/>'+
       '<path class="t" d="M2 -80 Q8 -62 0 -44"/>'+
@@ -144,8 +191,8 @@
         '<line x1="-26" y1="0" x2="26" y2="0" stroke="#153244" stroke-width="1.6" stroke-dasharray="4 3"/>'+
         '<line x1="0" y1="-26" x2="0" y2="26" stroke="#153244" stroke-width="1.6" stroke-dasharray="4 3"/>'+
         '<polygon points="0,-26 26,0 0,26 -26,0" fill="none" stroke="#153244" stroke-width="3" stroke-linejoin="round"/>'+
-        '<circle cx="-8" cy="8" r="3.2" fill="#153244"/><circle cx="8" cy="8" r="3.2" fill="#153244"/>'+
-        '<path d="M-6 15 Q0 19 6 15" fill="none" stroke="#153244" stroke-width="2.2" stroke-linecap="round"/>'+
+        '<circle class="ojo" cx="-8" cy="8" r="3.2" fill="#153244"/><circle class="ojo" cx="8" cy="8" r="3.2" fill="#153244"/>'+
+        '<path id="boca" d="M-6 15 Q0 19 6 15" fill="none" stroke="#153244" stroke-width="2.2" stroke-linecap="round"/>'+
       '</g></g>';
   }
   var TEMAS=[
@@ -188,41 +235,41 @@
   // objetos de cada puerta (dibujo neutro; el color aparece recién al resolver)
   var OBJ=[
     function(){ // caja con tapa y rollo de cinta
-      return '<polygon points="400,110 640,110 600,140 360,140" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
+      return '<g class="obj" tabindex="0" role="button" aria-label="Inspeccionar: Una caja con tapa rectangular y un rollo de cinta adhesiva." data-tip="Una caja con tapa rectangular y un rollo de cinta adhesiva.">'+'<polygon points="400,110 640,110 600,140 360,140" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
         '<rect x="360" y="140" width="240" height="82" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
         '<polygon points="600,140 640,110 640,192 600,222" fill="#eef1f4" stroke="'+AZ+'" stroke-width="3"/>'+
         '<polygon class="trazo" pathLength="100" points="400,110 640,110 600,140 360,140"/>'+
-        '<g transform="translate(700,196)"><ellipse cx="0" cy="0" rx="30" ry="26" fill="#fff" stroke="'+AZ+'" stroke-width="3"/><ellipse cx="0" cy="0" rx="12" ry="10" fill="none" stroke="'+AZ+'" stroke-width="3"/><path d="M28 8 L70 26" stroke="'+AZ+'" stroke-width="3"/></g>';
+        '<g transform="translate(700,196)"><ellipse cx="0" cy="0" rx="30" ry="26" fill="#fff" stroke="'+AZ+'" stroke-width="3"/><ellipse cx="0" cy="0" rx="12" ry="10" fill="none" stroke="'+AZ+'" stroke-width="3"/><path d="M28 8 L70 26" stroke="'+AZ+'" stroke-width="3"/></g>'+'</g>';
     },
     function(){ // pozo en el piso y pila de baldosas
-      return '<polygon points="480,228 700,228 670,256 450,256" fill="#56697a" stroke="'+AZ+'" stroke-width="3"/>'+
+      return '<g class="obj" tabindex="0" role="button" aria-label="Inspeccionar: Un pozo rectangular en el piso y una pila de baldosas cuadradas, todas iguales." data-tip="Un pozo rectangular en el piso y una pila de baldosas cuadradas, todas iguales.">'+'<polygon points="480,228 700,228 670,256 450,256" fill="#56697a" stroke="'+AZ+'" stroke-width="3"/>'+
         '<g>'+grilla(480,228,4,2,220,28,-30)+'</g>'+
-        '<g transform="translate(330,'+PISO+')">'+[0,1,2,3].map(function(i){return '<polygon points="-34,'+(-14-i*14)+' 34,'+(-14-i*14)+' 44,'+(-i*14)+' -44,'+(-i*14)+'" fill="#fff" stroke="'+AZ+'" stroke-width="2.5"/>';}).join('')+'</g>';
+        '<g transform="translate(330,'+PISO+')">'+[0,1,2,3].map(function(i){return '<polygon points="-34,'+(-14-i*14)+' 34,'+(-14-i*14)+' 44,'+(-i*14)+' -44,'+(-i*14)+'" fill="#fff" stroke="'+AZ+'" stroke-width="2.5"/>';}).join('')+'</g>'+'</g>';
     },
     function(){ // cartel en la pared y tira de guarda
-      return '<line x1="500" y1="20" x2="450" y2="60" stroke="'+AZ+'" stroke-width="2"/><line x1="500" y1="20" x2="610" y2="60" stroke="'+AZ+'" stroke-width="2"/>'+
+      return '<g class="obj" tabindex="0" role="button" aria-label="Inspeccionar: Un cartel rectangular colgado en la pared y un rollo de guarda decorativa." data-tip="Un cartel rectangular colgado en la pared y un rollo de guarda decorativa.">'+'<line x1="500" y1="20" x2="450" y2="60" stroke="'+AZ+'" stroke-width="2"/><line x1="500" y1="20" x2="610" y2="60" stroke="'+AZ+'" stroke-width="2"/>'+
         '<rect x="430" y="60" width="200" height="110" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
         '<path d="M470 115 H580 M555 92 L585 115 L555 138" fill="none" stroke="'+AZ+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+
         '<rect class="trazo" pathLength="100" x="430" y="60" width="200" height="110"/>'+
-        '<g transform="translate(350,'+PISO+')"><rect x="-30" y="-40" width="60" height="40" fill="#fff" stroke="'+AZ+'" stroke-width="2.5"/><path d="M-30 -20 l10 -10 l10 10 l10 -10 l10 10 l10 -10 l10 10" fill="none" stroke="'+AZ+'" stroke-width="2.5"/></g>';
+        '<g transform="translate(350,'+PISO+')"><rect x="-30" y="-40" width="60" height="40" fill="#fff" stroke="'+AZ+'" stroke-width="2.5"/><path d="M-30 -20 l10 -10 l10 10 l10 -10 l10 10 l10 -10 l10 10" fill="none" stroke="'+AZ+'" stroke-width="2.5"/></g>'+'</g>';
     },
     function(){ // mesa con bandeja y tarjetas
-      return '<rect x="400" y="150" width="300" height="12" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
+      return '<g class="obj" tabindex="0" role="button" aria-label="Inspeccionar: Una bandeja rectangular sobre la mesa y tarjetas iguales para acomodar en su fondo." data-tip="Una bandeja rectangular sobre la mesa y tarjetas iguales para acomodar en su fondo.">'+'<rect x="400" y="150" width="300" height="12" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
         '<line x1="420" y1="162" x2="420" y2="'+PISO+'" stroke="'+AZ+'" stroke-width="5"/><line x1="680" y1="162" x2="680" y2="'+PISO+'" stroke="'+AZ+'" stroke-width="5"/>'+
         '<polygon points="470,100 670,100 640,146 440,146" fill="#fff" stroke="'+AZ+'" stroke-width="3"/>'+
         '<g>'+grilla(470,100,3,2,200,46,-30)+'</g>'+
-        '<g transform="translate(340,'+PISO+')"><rect x="-30" y="-36" width="54" height="34" rx="3" fill="#fff" stroke="'+AZ+'" stroke-width="2.5" transform="rotate(-8)"/><rect x="-26" y="-30" width="54" height="34" rx="3" fill="#fff" stroke="'+AZ+'" stroke-width="2.5"/></g>';
+        '<g transform="translate(340,'+PISO+')"><rect x="-30" y="-36" width="54" height="34" rx="3" fill="#fff" stroke="'+AZ+'" stroke-width="2.5" transform="rotate(-8)"/><rect x="-26" y="-30" width="54" height="34" rx="3" fill="#fff" stroke="'+AZ+'" stroke-width="2.5"/></g>'+'</g>';
     }
   ];
   var PUERTAS=[
     {t:'Pli llegó a la primera puerta. El cartel dice que, para abrirla, tiene que rodear con cinta toda la tapa de la caja.',
-     p:'Para cortar la cinta justa, ¿qué tiene que medir Pli?', r:'P', ok:'¡Bien! La cinta recorre todo el contorno de la tapa: Pli necesita el perímetro.'},
+     p:'Para cortar la cinta justa, ¿qué tiene que medir Pli?', r:'P', nota:'perimetro', pista:'Piensen por dónde pasa la cinta: ¿cruza por el medio de la tapa o va por el borde?', ok:'¡Bien! La cinta recorre todo el contorno de la tapa: Pli necesita el perímetro.'},
     {t:'Frente a la segunda puerta hay un pozo en el piso. Para cruzar, Pli tiene que taparlo con baldosas iguales, sin dejar huecos.',
-     p:'Para saber cuántas baldosas necesita, ¿qué tiene que medir Pli?', r:'A', ok:'¡Bien! Las baldosas cubren toda la superficie del pozo: Pli necesita el área.'},
+     p:'Para saber cuántas baldosas necesita, ¿qué tiene que medir Pli?', r:'A', nota:'area', pista:'Piensen dónde van las baldosas: ¿solo en el borde del pozo o en todo el pozo?', ok:'¡Bien! Las baldosas cubren toda la superficie del pozo: Pli necesita el área.'},
     {t:'La tercera puerta se abre si Pli pega una guarda alrededor del cartel de la pared.',
-     p:'Para saber cuánta guarda necesita, ¿qué tiene que medir Pli?', r:'P', ok:'¡Bien! La guarda va por todo el contorno del cartel: Pli necesita el perímetro.'},
+     p:'Para saber cuánta guarda necesita, ¿qué tiene que medir Pli?', r:'P', nota:'perimetro', pista:'Piensen dónde se pega la guarda: ¿adentro del cartel o alrededor?', ok:'¡Bien! La guarda va por todo el contorno del cartel: Pli necesita el perímetro.'},
     {t:'La llave de la cuarta puerta aparece si Pli llena el fondo de la bandeja con tarjetas iguales, sin encimarlas.',
-     p:'Para saber cuántas tarjetas entran, ¿qué tiene que medir Pli?', r:'A', ok:'¡Bien! Las tarjetas cubren toda la superficie del fondo de la bandeja: Pli necesita el área.'}
+     p:'Para saber cuántas tarjetas entran, ¿qué tiene que medir Pli?', r:'A', nota:'area', pista:'Piensen dónde van las tarjetas: ¿alrededor de la bandeja o en todo su fondo?', ok:'¡Bien! Las tarjetas cubren toda la superficie del fondo de la bandeja: Pli necesita el área.'}
   ];
   var AYUDA='Imaginen lo que va a hacer Pli: ¿recorrer el contorno o cubrir toda la superficie?';
 
@@ -232,7 +279,7 @@
     var h='';
     for(var i=0;i<5;i++){
       var abierta=etapa-1>i || etapa===6, actual=etapa-1===i;
-      h+=(i?'<span class="linea"></span>':'')+'<span class="paso'+(i===4?' final':'')+(abierta?' abierta':'')+(actual?' actual':'')+'" aria-label="'+(i<4?'Puerta '+(i+1):'Candado')+(abierta?' abierta':'')+'">'+(abierta?'★':(i<4?(i+1):'🔒'))+'</span>';
+      h+=(i?'<span class="linea"></span>':'')+'<span class="paso'+(i===4?' final':'')+(abierta?' abierta':'')+(actual?' actual':'')+'" aria-label="'+(i<4?'Puerta '+(i+1):'Candado')+(abierta?' abierta':'')+'">'+(abierta?'★':(i<4?(i+1):'<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="1.5" y="9" width="15" height="10" rx="2.5" fill="currentColor"/></svg>'))+'</span>';
     }
     $('mapa').innerHTML=h;
   }
@@ -246,7 +293,7 @@
   }
   function botones(lista){
     var c=$('botones'); c.innerHTML='';
-    lista.forEach(function(b){ var e=document.createElement('button'); e.className='btn'+(b.prim?' prim':''); e.textContent=b.t; e.addEventListener('click',b.f); c.appendChild(e); });
+    lista.forEach(function(b){ var e=document.createElement('button'); e.type='button'; e.className='btn'+(b.prim?' prim':'')+(b.cls?' '+b.cls:''); e.textContent=b.t; e.addEventListener('click',b.f); c.appendChild(e); });
     return c.querySelectorAll('button');
   }
   function caminar(x,cb){
@@ -254,16 +301,69 @@
     setTimeout(function(){ pj.classList.remove('camina'); cb&&cb(); },1850);
   }
   function escena(contenido,num,abierta,label){
-    T=TEMAS[typeof num==='number'?num:0]; $('vEscena').querySelector('.panel').style.background=T.panel;
+    T=TEMAS[typeof num==='number'?num:0]; var pn=$('vEscena').querySelector('.panel'); pn.style.background=T.panel; pn.classList.toggle('compacto',num==='C');
     $('dib').setAttribute('aria-label',label);
     $('dib').innerHTML=cuarto()+contenido+puerta(num,abierta)+'<g class="pj" id="pj" style="transform:translate(-80px,'+PISO+'px) scale(1.1)"><g class="giro">'+persona()+'</g></g>';
+    activarObjetos();
+  }
+  function expresion(tipo){
+    var b=$('boca'); if(!b) return;
+    b.setAttribute('d', tipo==='feliz'?'M-7 14 Q0 22 7 14':(tipo==='duda'?'M-5 18 Q0 15 5 18':'M-6 15 Q0 19 6 15'));
+  }
+  function msj(tipo,t){ var m=$('msj'); m.className='msj '+tipo; m.textContent=t; }
+  function activarObjetos(){
+    $('tip').classList.remove('ver');
+    $('dib').querySelectorAll('.obj').forEach(function(o){
+      function ver(){ $('tip').textContent=o.getAttribute('data-tip'); $('tip').classList.add('ver'); }
+      o.addEventListener('click',ver);
+      o.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ver(); } });
+    });
+  }
+  var notas={perimetro:false,area:false,igualdad:false};
+  function desbloquear(k){ if(!notas[k]){ notas[k]=true; $('btnCuaderno').classList.add('nuevo'); } }
+  var ICO={
+    perimetro:'<svg viewBox="0 0 46 46"><rect x="6" y="6" width="34" height="34" fill="#FFEB99"/><rect x="6" y="6" width="34" height="34" fill="none" stroke="#4AA8D8" stroke-width="5"/></svg>',
+    area:'<svg viewBox="0 0 46 46"><rect x="6" y="6" width="34" height="34" fill="#FFEB99"/>'+[0,1,2].map(function(a){return [0,1,2].map(function(b){return '<rect x="'+(8+a*11)+'" y="'+(8+b*11)+'" width="9" height="9" rx="1.5" fill="#F9C6DC" stroke="#d98bb0"/>';}).join('');}).join('')+'<rect x="6" y="6" width="34" height="34" fill="none" stroke="#153244" stroke-width="1.5"/></svg>',
+    igualdad:'<svg viewBox="0 0 46 46"><rect x="3" y="15" width="20" height="10" fill="#F9C6DC" stroke="#4AA8D8" stroke-width="3"/><rect x="28" y="10" width="15" height="15" fill="#F9C6DC" stroke="#4AA8D8" stroke-width="3"/></svg>',
+    bloq:'<svg viewBox="0 0 46 46"><path d="M15 21v-5a8 8 0 0 1 16 0v5" fill="none" stroke="#9fb3bf" stroke-width="4"/><rect x="11" y="21" width="24" height="18" rx="4" fill="#9fb3bf"/></svg>'
+  };
+  var NOTAS=[
+    {k:'perimetro',t:'Perímetro',d:'Es la medida del contorno de una figura. Para conocerlo, hay que recorrer todo su borde.'},
+    {k:'area',t:'Superficie y área',d:'La superficie es la parte que ocupa una figura. Para medirla, se cuenta cuántas veces entra una unidad. Esa medida es el área.'},
+    {k:'igualdad',t:'Igual perímetro, distinta área',d:'Dos figuras pueden tener el mismo perímetro y, sin embargo, distinta área.'}
+  ];
+  var focoPrevio=null;
+  function abrirCuaderno(){
+    focoPrevio=document.activeElement;
+    $('btnCuaderno').classList.remove('nuevo');
+    $('notas').innerHTML=NOTAS.map(function(n){
+      return notas[n.k]?'<div class="nota">'+ICO[n.k]+'<div><h3>'+n.t+'</h3><p>'+n.d+'</p></div></div>'
+        :'<div class="nota bloq">'+ICO.bloq+'<div><h3>Todavía no lo descubrieron</h3><p>Sigan avanzando por el taller para completar esta página.</p></div></div>';
+    }).join('');
+    $('modal').classList.add('abierto'); $('cerrarCuaderno').focus();
+  }
+  function cerrarCuaderno(){ $('modal').classList.remove('abierto'); if(focoPrevio&&focoPrevio.focus) focoPrevio.focus(); }
+  $('btnCuaderno').addEventListener('click',abrirCuaderno);
+  $('cerrarCuaderno').addEventListener('click',cerrarCuaderno);
+  $('modal').addEventListener('click',function(e){ if(e.target===this) cerrarCuaderno(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('modal').classList.contains('abierto')) cerrarCuaderno(); });
+  function confeti(){
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c=$('confeti'), ctx=c.getContext('2d'), r=c.parentElement.getBoundingClientRect();
+    c.width=r.width; c.height=r.height;
+    var col=['#FFCC00','#8DE2D6','#F9C6DC','#4AA8D8','#B9A8FF'], ps=[];
+    for(var i=0;i<80;i++) ps.push({x:Math.random()*c.width,y:-20-Math.random()*140,vx:(Math.random()-.5)*3,vy:2+Math.random()*3.5,w:7+Math.random()*6,h:5+Math.random()*5,a:Math.random()*6,va:(Math.random()-.5)*.2,c:col[i%col.length]});
+    var n=0;
+    (function paso(){ ctx.clearRect(0,0,c.width,c.height);
+      ps.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.a+=p.va; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); });
+      if(++n<200) requestAnimationFrame(paso); else ctx.clearRect(0,0,c.width,c.height); })();
   }
   function texto(t,p){ $('txt').textContent=t; $('preg').textContent=p||''; $('msj').className='msj'; $('msj').textContent=''; }
 
   function inicio(){
     etapa=0; mapa();
     escena('',null,false,'Pli, un personaje dibujado con líneas, dentro de un taller con una puerta cerrada');
-    texto('Pli quedó encerrado en el taller de cajas. Para salir tiene que abrir cuatro puertas y un candado. En cada sala, lean la situación y decidan qué tiene que medir Pli: el perímetro, que es la medida del contorno, o el área, que dice cuántas veces entra una unidad en una superficie. Por cada acierto ganan una estrella.','¿Lo ayudan a escapar?');
+    texto('Pli quedó encerrado en el taller de cajas. Para salir tiene que abrir cuatro puertas y un candado. En cada sala, lean la situación y decidan qué tiene que medir Pli: el perímetro o el área. Pueden tocar los objetos para mirarlos de cerca. Por cada acierto ganan una estrella y una página del cuaderno de Pli.','¿Lo ayudan a escapar?');
     botones([{t:'Empezar',prim:true,f:function(){ mostrar('vEscena',function(){ irPuerta(0); }); }}]);
     setTimeout(function(){ caminar(220); },300);
   }
@@ -271,17 +371,18 @@
     etapa=i+1; mapa(); var P=PUERTAS[i];
     escena(OBJ[i](),i+1,false,'Puerta '+(i+1)+'. '+P.t);
     texto(P.t,P.p);
-    var bs=botones([{t:'Perímetro',f:function(){resp('P');}},{t:'Área',f:function(){resp('A');}}]);
+    var bs=botones([{t:'Perímetro',f:function(){resp('P');}},{t:'Área',f:function(){resp('A');}},{t:'Pedir una pista',cls:'pista',f:function(){ expresion('duda'); msj('info',P.pista); }}]);
     bs.forEach(function(b){ b.disabled=true; });
     setTimeout(function(){ caminar(i===1?250:220,function(){ bs.forEach(function(b){ b.disabled=false; }); bs[0].focus(); }); },300);
     function resp(r){
-      if(r!==P.r){ $('msj').className='msj mal'; $('msj').textContent=AYUDA; return; }
-      $('msj').className='msj ok'; $('msj').textContent=P.ok+' ¡Puerta '+(i+1)+' desbloqueada: ganaron una estrella!';
+      if(r!==P.r){ expresion('duda'); msj('mal',AYUDA); return; }
+      expresion('feliz'); desbloquear(P.nota);
+      msj('ok',P.ok+' ¡Puerta '+(i+1)+' desbloqueada: ganaron una estrella!');
       $('dib').querySelectorAll('.trazo,.celda').forEach(function(e){ e.classList.add('ver'); });
       $('dib').insertAdjacentHTML('beforeend','<g transform="translate(885,30)"><polygon class="estrella" points="0,-26 7.6,-8 27,-8 11.5,4 17,24 0,12 -17,24 -11.5,4 -27,-8 -7.6,-8" fill="#FFCC00" stroke="#153244" stroke-width="2.5" stroke-linejoin="round"/></g>');
       etapa=i+2; mapa(); $('mapa').querySelectorAll('.paso')[i+1].classList.remove('actual');
       botones([{t:i<3?'Pasar a la sala '+(i+2)+' →':'Ir al candado →',prim:true,f:function(){
-        this.disabled=true; $('hoja').classList.add('abierta');
+        this.disabled=true; expresion(); $('hoja').classList.add('abierta');
         setTimeout(function(){ caminar(885,function(){ $('pj').style.opacity=0; mostrar('vEscena',function(){ if(i<3) irPuerta(i+1); else irFinal(); }); }); },700);
       }}])[0].focus();
     }
@@ -289,13 +390,20 @@
   function irFinal(){
     etapa=5; mapa();
     escena(proyeccion(true),'C',false,'Última sala: un proyector muestra en la pared las figuras A, B y C sobre una cuadrícula. La puerta tiene un candado.');
-    $('txt').innerHTML='<b>Última sala: igual perímetro, distinta área.</b> El proyector muestra tres figuras que tienen el mismo perímetro: 12 lados de cuadradito. El código del candado es el <b>área</b> de cada figura, en orden: A, B y C.';
+    $('txt').innerHTML='<b>Última sala: igual perímetro, distinta área.</b> Las tres figuras tienen un perímetro de 12 lados de cuadradito. El código del candado es el <b>área</b> de A, B y C: toquen los cuadraditos para contarlos.';
     $('preg').innerHTML='<span class="toggles"><label class="tog"><input type="checkbox" id="vBorde"> Marcar el contorno</label><label class="tog"><input type="checkbox" id="vAdentro"> Colorear la superficie</label></span>';
     $('msj').className='msj'; $('msj').textContent='';
     $('botones').innerHTML='<div class="cand"><div class="digs">'+[0,1,2].map(function(k){return '<label class="dig">'+'ABC'[k]+'<input id="d'+k+'" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Área de la figura '+'ABC'[k]+'"></label>';}).join('')+'</div><button class="btn" id="abrir">Abrir el candado</button></div>';
-    function vis(cls,on){ $('dib').querySelectorAll('.'+cls).forEach(function(g){ g.style.display=on?'':'none'; }); }
-    $('vBorde').addEventListener('change',function(){ vis('borde',this.checked); });
-    $('vAdentro').addEventListener('change',function(){ vis('adentro',this.checked); });
+    function contar(k){
+      var n=$('dib').querySelectorAll('.celda-click[data-fig="'+k+'"][data-on="1"]').length;
+      $('cnt'+k).textContent=n?('Contados: '+n):'';
+    }
+    function pintar(c,on){ c.setAttribute('data-on',on?'1':'0'); c.setAttribute('fill',on?'#F9C6DC':'transparent'); c.setAttribute('stroke',on?'#d98bb0':'transparent'); }
+    $('dib').querySelectorAll('.celda-click').forEach(function(c){
+      c.addEventListener('click',function(){ pintar(c,c.getAttribute('data-on')!=='1'); contar(c.getAttribute('data-fig')); });
+    });
+    $('vBorde').addEventListener('change',function(){ var on=this.checked; $('dib').querySelectorAll('.borde').forEach(function(g){ g.style.display=on?'':'none'; }); });
+    $('vAdentro').addEventListener('change',function(){ var on=this.checked; $('dib').querySelectorAll('.celda-click').forEach(function(c){ pintar(c,on); }); [0,1,2].forEach(contar); });
     [0,1,2].forEach(function(k){
       var el=$('d'+k);
       el.addEventListener('input',function(){ el.value=el.value.replace(/\D/g,'').slice(0,1); el.classList.remove('ok','mal'); if(el.value&&k<2) $('d'+(k+1)).focus(); });
@@ -305,13 +413,14 @@
       var AREAS=[8,9,5], bien=0, vacio=false, m=$('msj');
       AREAS.forEach(function(a,k){ var el=$('d'+k), v=el.value; el.classList.remove('ok','mal');
         if(v===''){vacio=true;return;} if(+v===a){el.classList.add('ok');bien++;} else el.classList.add('mal'); });
-      if(vacio){ m.className='msj mal'; m.textContent='Falta completar algún número del código.'; return; }
-      if(bien<3){ m.className='msj mal'; m.textContent='El candado no se abre. Revisen los números en rojo: pueden usar «Colorear la superficie» para contar los cuadraditos.'; return; }
-      m.className='msj ok'; m.textContent='¡Clic! El candado se abrió: ganaron la última estrella.';
+      if(vacio){ msj('mal','Falta completar algún número del código.'); return; }
+      if(bien<3){ expresion('duda'); msj('mal','El candado no se abre. Revisen los números en rojo.'); return; }
+      expresion('feliz'); desbloquear('igualdad');
+      msj('ok','¡Clic! El candado se abrió: ganaron la última estrella.');
       etapa=6; mapa(); this.disabled=true;
       $('dib').insertAdjacentHTML('beforeend','<g transform="translate(885,30)"><polygon class="estrella" points="0,-26 7.6,-8 27,-8 11.5,4 17,24 0,12 -17,24 -11.5,4 -27,-8 -7.6,-8" fill="#FFCC00" stroke="#153244" stroke-width="2.5" stroke-linejoin="round"/></g>');
       $('hoja').classList.add('abierta');
-      setTimeout(function(){ caminar(885,function(){ $('pj').style.opacity=0; mostrar('vEscena',salida); }); },700);
+      setTimeout(function(){ expresion(); caminar(885,function(){ $('pj').style.opacity=0; mostrar('vEscena',salida); }); },700);
     });
     setTimeout(function(){ caminar(150,function(){ $('d0').focus(); }); },300);
   }
@@ -338,15 +447,17 @@
       setTimeout(function(){ $('globo').style.opacity=1; bs.forEach(function(b){ b.disabled=false; }); bs[0].focus(); },2400);
     }); },300);
     function q(f){
-      if(f!==1){ $('msj').className='msj mal'; $('msj').textContent='Comparen los números del código del candado: ¿cuál es el más grande?'; return; }
-      botones([]);
-      $('msj').className='msj ok'; $('msj').textContent='¡Sí! La figura B ocupa 9 cuadraditos: con el mismo perímetro, es la que tiene más área.';
+      if(f!==1){ expresion('duda'); msj('mal','Comparen los números del código del candado: ¿cuál es el más grande?'); return; }
+      botones([]); expresion('feliz'); confeti();
+      msj('ok','¡Sí! La figura B ocupa 9 cuadraditos: con el mismo perímetro, es la que tiene más área.');
       var g=$('globo'); g.style.opacity=0;
-      setTimeout(function(){ g.outerHTML=globo(['¡Gracias!']); setTimeout(function(){ $('globo').style.opacity=1; },30); },400);
-      setTimeout(function(){ $('globo').style.opacity=0; pj.classList.remove('vuelta'); },2200);
+      setTimeout(function(){ g.outerHTML=globo(['¡Gracias por','ayudarme a escapar!']); setTimeout(function(){ $('globo').style.opacity=1; },30); },400);
+      setTimeout(function(){ $('globo').style.opacity=0; pj.classList.remove('vuelta'); expresion(); },2600);
       setTimeout(function(){ caminar(885,function(){ pj.style.opacity=0;
-        $('msj').textContent='¡Sí! La figura B ocupa 9 cuadraditos: con el mismo perímetro, es la que tiene más área. ¡Completaron el escape con 5 estrellas!';
-        botones([{t:'Jugar otra vez',prim:true,f:reiniciar}])[0].focus(); }); },2700);
+        $('txt').innerHTML='<b>¡Pli escapó del taller de cajas!</b> Completaron el escape con 5 estrellas.';
+        $('preg').textContent='';
+        msj('ok','La figura B ocupa 9 cuadraditos: con el mismo perímetro, es la que tiene más área.');
+        botones([{t:'Ver el cuaderno de Pli',f:abrirCuaderno},{t:'Jugar otra vez',prim:true,f:reiniciar}])[1].focus(); }); },3100);
     }
   }
   function proyeccion(jugable){
@@ -360,15 +471,19 @@
       for(var i=0;i<=cols;i++) s+='<line x1="'+(gx+i*u)+'" y1="'+gy+'" x2="'+(gx+i*u)+'" y2="'+(gy+rows*u)+'" stroke="#dbe3e8"/>';
       for(var j=0;j<=rows;j++) s+='<line x1="'+gx+'" y1="'+(gy+j*u)+'" x2="'+(gx+cols*u)+'" y2="'+(gy+j*u)+'" stroke="#dbe3e8"/>';
       s+='<rect x="'+ox+'" y="'+oy+'" width="'+(f[0]*u)+'" height="'+(f[1]*u)+'" fill="'+SUP+'"/>';
-      if(jugable){ s+='<g class="adentro" style="display:none">'; for(var a=0;a<f[0];a++) for(var b=0;b<f[1];b++) s+='<rect x="'+(ox+a*u+2)+'" y="'+(oy+b*u+2)+'" width="'+(u-4)+'" height="'+(u-4)+'" rx="2" fill="#F9C6DC" stroke="#d98bb0"/>'; s+='</g>'; }
-      for(var a2=1;a2<f[0];a2++) s+='<line x1="'+(ox+a2*u)+'" y1="'+oy+'" x2="'+(ox+a2*u)+'" y2="'+(oy+f[1]*u)+'" stroke="#9fb3bf"/>';
-      for(var b2=1;b2<f[1];b2++) s+='<line x1="'+ox+'" y1="'+(oy+b2*u)+'" x2="'+(ox+f[0]*u)+'" y2="'+(oy+b2*u)+'" stroke="#9fb3bf"/>';
-      s+='<rect x="'+ox+'" y="'+oy+'" width="'+(f[0]*u)+'" height="'+(f[1]*u)+'" fill="none" stroke="'+AZ+'" stroke-width="2"/>';
-      if(jugable) s+='<rect class="borde" style="display:none" x="'+ox+'" y="'+oy+'" width="'+(f[0]*u)+'" height="'+(f[1]*u)+'" fill="none" stroke="#4AA8D8" stroke-width="5" stroke-dasharray="'+(u-5)+' 5" stroke-dashoffset="-2.5"/>';
+      var celdas='';
+      if(jugable){ for(var a=0;a<f[0];a++) for(var b=0;b<f[1];b++) celdas+='<rect class="celda-click" data-fig="'+k+'" data-on="0" x="'+(ox+a*u+2)+'" y="'+(oy+b*u+2)+'" width="'+(u-4)+'" height="'+(u-4)+'" rx="2" fill="transparent" stroke="transparent"/>'; }
+      for(var a2=1;a2<f[0];a2++) s+='<line x1="'+(ox+a2*u)+'" y1="'+oy+'" x2="'+(ox+a2*u)+'" y2="'+(oy+f[1]*u)+'" stroke="#9fb3bf" pointer-events="none"/>';
+      for(var b2=1;b2<f[1];b2++) s+='<line x1="'+ox+'" y1="'+(oy+b2*u)+'" x2="'+(ox+f[0]*u)+'" y2="'+(oy+b2*u)+'" stroke="#9fb3bf" pointer-events="none"/>';
+      s+='<rect x="'+ox+'" y="'+oy+'" width="'+(f[0]*u)+'" height="'+(f[1]*u)+'" fill="none" stroke="'+AZ+'" stroke-width="2" pointer-events="none"/>';
+      s+=celdas;
+      if(jugable) s+='<text id="cnt'+k+'" x="'+(gx+bw/2)+'" y="'+(gy+rows*u+18)+'" text-anchor="middle" font-family="Archivo,Arial" font-weight="800" font-size="14" fill="#b23d74"></text>';
+      if(jugable) s+='<rect class="borde" style="display:none" x="'+ox+'" y="'+oy+'" width="'+(f[0]*u)+'" height="'+(f[1]*u)+'" fill="none" stroke="#4AA8D8" stroke-width="5" stroke-dasharray="'+(u-5)+' 5" stroke-dashoffset="-2.5" pointer-events="none"/>';
     });
     return s;
   }
   function reiniciar(){
+    notas={perimetro:false,area:false,igualdad:false}; $('btnCuaderno').classList.remove('nuevo');
     mostrar('vEscena',inicio);
   }
 
