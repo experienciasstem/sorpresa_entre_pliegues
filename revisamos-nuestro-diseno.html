@@ -50,6 +50,7 @@
     .barra h1{font-size:15px}.sits button{font-size:13px;padding:4px 8px}.btn{font-size:13px;padding:5px 8px}
     .final{grid-column:1}
   }
+.pj{display:flex;align-items:center;gap:10px}.ava{width:46px;height:46px;flex:none}.ava svg{width:100%;height:100%;display:block}.pjn{font-size:13px;font-weight:800;color:#596cca;text-transform:uppercase;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -58,7 +59,7 @@
   <div class="cuerpo" id="cuerpo">
     <div class="escena"><span class="rot" id="rot"></span><svg id="sv" viewBox="0 0 320 300" role="img"></svg><div class="devol" id="devol" aria-live="polite"></div></div>
     <div class="panel">
-      <h2 id="tit"></h2>
+      <div class="pj"><span class="ava" id="ava" aria-hidden="true"></span><div><div class="pjn" id="pjn"></div><h2 id="tit"></h2></div></div>
       <p id="txt"></p>
       <p style="font-weight:700">¿Cómo lo resolverían?</p>
       <div class="ops" id="ops" role="radiogroup" aria-label="Posibles soluciones"></div>
@@ -123,11 +124,17 @@
      antes(){const x=110,y=80,s=130;el('rect',{x,y,width:s,height:s,fill:'#FFCC00',stroke:'#153244','stroke-width':3});el('rect',{x:x+15,y:y+25,width:170,height:80,fill:'#fff',stroke:'#596cca','stroke-width':2.5,'fill-opacity':.92});el('rect',{x:x+s,y:y+25,width:55,height:80,fill:'#f6b6a8','fill-opacity':.8});txt(160,y+s+40,'Base vista desde arriba: la tarjeta sobresale',null,13)},
      despues(){const x=110,y=80,s=130;el('rect',{x,y,width:s,height:s,fill:'#FFCC00',stroke:'#153244','stroke-width':3});el('rect',{x:x+20,y:y+25,width:85,height:80,fill:'#fff',stroke:'#596cca','stroke-width':2.5});el('line',{x1:x+20,y1:y+65,x2:x+105,y2:y+65,stroke:'#596cca','stroke-width':1.5,'stroke-dasharray':'5 4'});txt(160,y+s+40,'Plegada: entra en la base','#2e8b57',13)}}
   ];
+  const cara=(bg,piel,pelo,remera,extra,atras)=>'<svg viewBox="0 0 48 48"><defs><clipPath id="cc"><circle cx="24" cy="24" r="24"/></clipPath></defs><g clip-path="url(#cc)"><circle cx="24" cy="24" r="24" fill="'+bg+'"/>'+(atras||'')+'<path d="M11 48 Q11 37 24 37 Q37 37 37 48 Z" fill="'+remera+'"/><circle cx="24" cy="25" r="11" fill="'+piel+'"/>'+extra+'<circle cx="20" cy="25.5" r="1.4" fill="#153244"/><circle cx="28" cy="25.5" r="1.4" fill="#153244"/><circle cx="17.6" cy="29" r="1.8" fill="#f28c8c" opacity=".7"/><circle cx="30.4" cy="29" r="1.8" fill="#f28c8c" opacity=".7"/><path d="M20.5 29.5 Q24 33 27.5 29.5" stroke="#153244" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg>';
+  const PJ=[
+    {n:'María',svg:cara('#FFCC00','#f2c7a5','#5a3825','#596cca','<path d="M12.5 24 Q13 11.5 24 11.5 Q35 11.5 35.5 24 Q31 17 24 17.5 Q17 17 12.5 24 Z" fill="#5a3825"/><circle cx="11.5" cy="30" r="4.5" fill="#5a3825"/><circle cx="36.5" cy="30" r="4.5" fill="#5a3825"/><circle cx="14" cy="26.5" r="1.6" fill="#f28c8c"/><circle cx="34" cy="26.5" r="1.6" fill="#f28c8c"/>')},
+    {n:'Luis',svg:cara('#8DE2D6','#c98e64','#2b2b2b','#FFCC00','<path d="M13 24.5 Q12 12.5 24 12.5 Q36 12.5 35 24.5 Q33 17.5 26 17.5 L24 15.5 L22 17.5 Q15.5 17.5 13 24.5 Z" fill="#2b2b2b"/>')},
+    {n:'Sofía',svg:cara('#b9aef0','#e8b48f','#c0612b','#2e8b57','<circle cx="24" cy="10" r="5.5" fill="#c0612b"/><path d="M12.5 25 Q12.5 12 24 12 Q35.5 12 35.5 25 Q33 19 28 18 Q22 21 16 18.5 Q13.5 20 12.5 25 Z" fill="#c0612b"/>','<path d="M11 26 Q10 13 24 12 Q38 13 37 26 L37 40 L11 40 Z" fill="#c0612b"/>')}
+  ];
   const st=SITS.map(()=>({sel:-1,comp:false}));let i=0,enFinal=false,bak='';
 
   function sits(){const c=$('sits');c.innerHTML='';SITS.forEach((s,k)=>{const b=document.createElement('button');b.textContent='Situación '+(k+1);b.setAttribute('aria-label','Situación '+(k+1)+': '+s.nombre);if(k===i)b.setAttribute('aria-current','step');if(st[k].comp&&SITS[k].ops[st[k].sel].ok)b.classList.add('hecho');b.onclick=()=>{if(enFinal)volver();i=k;mostrar()};c.appendChild(b)})}
   function mostrar(){sv=$('sv');const s=SITS[i],e=st[i];sits();
-    $('tit').textContent=s.nombre;$('txt').textContent=s.txt;$('rot').textContent=e.comp&&s.ops[e.sel].ok?'Después':'Antes';
+    $('tit').textContent=s.nombre;if(PJ[i]){$('ava').innerHTML=PJ[i].svg;$('pjn').textContent=PJ[i].n;}$('txt').textContent=s.txt;$('rot').textContent=e.comp&&s.ops[e.sel].ok?'Después':'Antes';
     sv.innerHTML='';(e.comp&&s.ops[e.sel].ok?s.despues:s.antes)();sv.setAttribute('aria-label',s.nombre);
     const o=$('ops');o.innerHTML='';s.ops.forEach((op,k)=>{const b=document.createElement('button');b.setAttribute('role','radio');b.setAttribute('aria-checked',k===e.sel);b.setAttribute('aria-pressed',k===e.sel);b.textContent=op.t;
       if(e.comp&&k===e.sel)b.className=op.ok?'ok':'no';b.onclick=()=>{e.sel=k;e.comp=false;mostrar()};o.appendChild(b)});
