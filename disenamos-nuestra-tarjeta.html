@@ -47,6 +47,12 @@
   .gris{color:#5b6d78;font-size:14px;margin:0}
   .estado{font-size:14px;min-height:18px;margin:0}
   button:focus-visible,input:focus-visible,textarea:focus-visible,svg:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+  #sFiguras{gap:6px;overflow-y:auto}
+  #sFiguras .figs{grid-template-columns:repeat(8,1fr);gap:5px}
+  #sFiguras .figs button{height:32px;padding:3px}
+  #sFiguras .colores button{width:26px;height:26px}
+  #sFiguras .btn{padding:4px 8px;font-size:14px}
+  #ayudaFig{display:none}
   #imprimir{display:none}
   @media print{
     @page{margin:12mm}
