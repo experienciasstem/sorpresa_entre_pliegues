@@ -90,7 +90,7 @@
 
   const SITS=[
     {nombre:'Paredes desalineadas',
-     txt:'Al levantar las paredes, la caja quedó torcida: una pared es más baja que las otras y no se mantiene derecha.',
+     txt:'María levantó las paredes y la caja le quedó torcida: una pared es más baja que las otras y no se mantiene derecha.',
      ops:[
        {t:'Desplegar la caja y revisar los primeros pliegues: los bordes tienen que llegar justo al centro. Después, volver a marcarlos con precisión.',ok:true,
         d:'¡Muy bien! Cuando un borde no llega justo al centro, las paredes quedan de distinto alto. Revisar y repasar los pliegues desde el principio corrige el problema.'},
@@ -101,7 +101,7 @@
      antes(){caja(160,180,26,4,[1.2,2,2,1.2],AM,.85,.5);txt(160,285,'Una pared quedó más baja y torcida',null,13)},
      despues(){caja(160,180,26,4,[2,2,2,2],AM,.85,0);txt(160,285,'Pliegues precisos: paredes parejas','#2e8b57',13)}},
     {nombre:'Tapa que no encaja',
-     txt:'La tapa se plegó con una hoja del mismo tamaño que la de la caja. Al intentar colocarla, no entra.',
+     txt:'Luis plegó la tapa con una hoja del mismo tamaño que la de su caja. Al intentar colocarla, no entra.',
      ops:[
        {t:'Plegar una tapa nueva con una hoja cuadrada un poco más grande que la de la caja.',ok:true,
         d:'¡Exacto! Para que la tapa cubra la caja, sus paredes tienen que quedar por fuera. Por eso se pliega con una hoja ligeramente más grande.'},
@@ -112,7 +112,7 @@
      antes(){caja(160,200,30,3.6,[1.6,1.6,1.6,1.6],AM,.9);tapa(160,200,30,3.6,1.3,3.1,.95);txt(160,288,'La tapa es del mismo tamaño: no entra',null,13)},
      despues(){caja(160,200,30,3.6,[1.6,1.6,1.6,1.6],AM,.9);tapa(160,200,30,3.85,1.3,.5,.9);txt(160,288,'Un poco más grande: cierra justo','#2e8b57',13)}},
     {nombre:'Tarjeta que sobresale',
-     txt:'La tarjeta es más larga que el lado de la base de la caja. Una parte queda afuera y la tapa no cierra.',
+     txt:'La tarjeta de Sofía es más larga que el lado de la base de su caja. Una parte queda afuera y la tapa no cierra.',
      ops:[
        {t:'Plegar la tarjeta (por la mitad o en cuatro) hasta que sus lados sean más cortos que el lado de la base.',ok:true,
         d:'¡Bien pensado! Al plegarla, la tarjeta cambia de medidas. Hay que comprobar que sus dos lados queden más cortos que el lado de la base.'},
